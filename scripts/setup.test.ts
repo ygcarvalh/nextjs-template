@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { dropSetupScript, keepOnlyBackend, otherBackend, selectComposition } from "./setup";
+import {
+  dropEnvLine,
+  dropSetupScript,
+  keepOnlyBackend,
+  otherBackend,
+  selectComposition,
+} from "./setup";
 
 describe("selectComposition", () => {
   it.each([
@@ -82,5 +88,15 @@ describe("otherBackend", () => {
   it("names the one to discard", () => {
     expect(otherBackend("local")).toBe("api");
     expect(otherBackend("api")).toBe("local");
+  });
+});
+
+describe("dropEnvLine", () => {
+  it("removes the one variable and keeps its neighbours", () => {
+    const source = '    env: {\n      API_URL: "x",\n      DATABASE_PATH: ":memory:",\n    },';
+
+    expect(dropEnvLine(source, "API_URL")).toBe(
+      '    env: {\n      DATABASE_PATH: ":memory:",\n    },',
+    );
   });
 });

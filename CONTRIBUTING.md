@@ -69,7 +69,7 @@ Tests sit next to the code they cover. The extension picks the environment:
 - `*.test.ts` runs in node, for server code
 - `*.test.tsx` runs in jsdom, for components
 
-The split is load bearing. `@t3-oss/env-nextjs` decides whether server variables are readable by checking for a `window`, so a server module tested under jsdom refuses to hand over `API_URL`.
+The split is load bearing. `@t3-oss/env-nextjs` decides whether server variables are readable by checking for a `window`, so a server module tested under jsdom refuses to hand over `FEATURE_FLAGS`.
 
 Coverage thresholds are enforced and sit just under the current numbers. Files excluded from coverage are the ones the Playwright suite covers for real: route entry points, boundaries, and Server Actions.
 

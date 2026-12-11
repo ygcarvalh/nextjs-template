@@ -19,8 +19,14 @@ const DISCARDED_EXTRAS: Record<Backend, string[]> = {
   api: [],
 };
 
+const VARIABLE_OF: Record<Backend, string> = {
+  local: "DATABASE_PATH",
+  api: "API_URL",
+};
+
 const MARKED_FILES = [
   ".env.example",
+  ".gitignore",
   ".husky/pre-push",
   "README.md",
   "CONTRIBUTING.md",
@@ -54,6 +60,10 @@ export function keepOnlyBackend(source: string, chosen: Backend): string {
   return kept.join("\n").replace(/\n{3,}/g, "\n\n");
 }
 
+export function dropEnvLine(source: string, variable: string): string {
+  return source.replace(new RegExp(`^\\s+${variable}: .*\\n`, "m"), "");
+}
+
 export function dropSetupScript(manifest: string): string {
   const parsed = JSON.parse(manifest) as { scripts: Record<string, string> };
   delete parsed.scripts["backend:setup"];
@@ -76,6 +86,9 @@ export function applyBackend(chosen: Backend): void {
     rewrite(path, (source) => keepOnlyBackend(source, chosen));
   }
   rewrite("package.json", dropSetupScript);
+  rewrite("vitest.config.ts", (source) =>
+    dropEnvLine(source, VARIABLE_OF[discarded]).replace(', "scripts/**/*.test.ts"', ""),
+  );
 
   rmSync(`src/backend/${discarded}`, { recursive: true, force: true });
   rmSync(`e2e/backend/${discarded}.ts`, { force: true });
