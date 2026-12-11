@@ -7,8 +7,8 @@ function request(path: string, headers: Record<string, string> = {}): NextReques
 }
 
 describe("clientAddress", () => {
-  it("takes the first hop of x-forwarded-for", () => {
-    expect(clientAddress(request("/", { "x-forwarded-for": "10.0.0.9, 10.0.0.1" }))).toBe(
+  it("takes the hop the trusted proxy appended, not one the client sent", () => {
+    expect(clientAddress(request("/", { "x-forwarded-for": "6.6.6.6, 10.0.0.9" }))).toBe(
       "10.0.0.9",
     );
   });

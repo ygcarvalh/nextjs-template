@@ -34,6 +34,7 @@ Then work through the following:
 
 - Point `API_URL` at the environment's own API. There is no secret to generate on this side any more: the API signs the tokens, and this app only carries them.
 - Point `NEXT_PUBLIC_APP_URL` at your actual https origin. The session cookie takes its `Secure` flag and `__Host-` prefix from that value, and the CSP only sends `upgrade-insecure-requests` when it is an https URL. Leave it as an http URL in production and you ship a cookie without `Secure`.
+- The rate limiter keys on the last `x-forwarded-for` entry, which is the one your own reverse proxy appended. Run exactly one trusted proxy in front, or change `clientAddress` in `src/lib/edge-request.ts` to skip your extra hops. Exposed directly with no proxy, the header is client controlled and the limiter can be bypassed.
 - Put a shared store behind `src/lib/rate-limit.ts` before you rely on it. It counts in process memory, so behind more than one instance the effective limit multiplies by the instance count.
 - Replace `createInMemoryNotesRepository`. It holds everything in a process-local array and exists to show what the port is for.
 - Decide what to do about `'unsafe-inline'` on `script-src`. The policy allows it because Next injects inline bootstrap scripts. Tightening it means generating a per-request nonce in `src/proxy.ts` and threading it through.
