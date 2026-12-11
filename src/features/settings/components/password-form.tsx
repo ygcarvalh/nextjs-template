@@ -1,5 +1,6 @@
 "use client";
 
+import { KeyRound } from "lucide-react";
 import { type FormEvent, useId, useState } from "react";
 import { useProblemToast } from "@/components/problem-toast";
 import { Button } from "@/components/ui/button";
@@ -111,6 +112,7 @@ export function PasswordForm() {
       ) : null}
 
       <Button type="submit" disabled={saving || !interactive}>
+        <KeyRound data-icon="inline-start" aria-hidden />
         {saving ? t.settings.saving : t.settings.changePassword}
       </Button>
     </form>

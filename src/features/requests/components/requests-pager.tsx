@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { toQuery } from "@/features/requests/filters";
@@ -28,6 +29,7 @@ export function RequestsPager({
             href={`/requests${toQuery(filters, { cursor: null })}`}
             className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
           >
+            <ChevronLeft data-icon="inline-start" aria-hidden />
             {t.requests.newest}
           </Link>
         ) : null}
@@ -37,6 +39,7 @@ export function RequestsPager({
             className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
           >
             {t.requests.older}
+            <ChevronRight data-icon="inline-end" aria-hidden />
           </Link>
         ) : null}
       </div>

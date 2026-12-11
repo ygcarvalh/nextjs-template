@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleCheck, List, OctagonX, TriangleAlert } from "lucide-react";
 import { useRef } from "react";
 import { Label } from "@/components/ui/label";
 import {
@@ -11,6 +12,8 @@ import {
 } from "@/components/ui/select";
 import { useDictionary } from "@/i18n/provider";
 import { OUTCOMES, type Outcome } from "@/lib/outcome";
+
+const OUTCOME_ICONS = { success: CircleCheck, warning: TriangleAlert, error: OctagonX } as const;
 
 export function OutcomeFilter({ current }: { current: Outcome | null }) {
   const t = useDictionary();
@@ -41,12 +44,19 @@ export function OutcomeFilter({ current }: { current: Outcome | null }) {
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="">{t.requests.outcomeAny}</SelectItem>
-          {OUTCOMES.map((outcome) => (
-            <SelectItem key={outcome} value={outcome}>
-              {labels[outcome]}
-            </SelectItem>
-          ))}
+          <SelectItem value="">
+            <List aria-hidden />
+            {t.requests.outcomeAny}
+          </SelectItem>
+          {OUTCOMES.map((outcome) => {
+            const Icon = OUTCOME_ICONS[outcome];
+            return (
+              <SelectItem key={outcome} value={outcome}>
+                <Icon aria-hidden />
+                {labels[outcome]}
+              </SelectItem>
+            );
+          })}
         </SelectContent>
       </Select>
       <input ref={chosen} type="hidden" name="outcome" defaultValue={current ?? ""} />

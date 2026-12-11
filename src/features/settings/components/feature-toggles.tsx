@@ -1,5 +1,6 @@
 "use client";
 
+import { RotateCcw } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -47,6 +48,7 @@ export function FeatureToggles({ enabled, following }: { enabled: Flag[]; follow
 
       {following ? null : (
         <Button type="button" variant="outline" size="sm" onClick={follow}>
+          <RotateCcw data-icon="inline-start" aria-hidden />
           {t.settings.flagsUseEnvironment}
         </Button>
       )}

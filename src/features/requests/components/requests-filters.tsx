@@ -1,3 +1,4 @@
+import { ListFilter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,6 +27,7 @@ export function RequestsFilters({ filters, t }: { filters: RequestFilters; t: Di
       </div>
 
       <Button type="submit" variant="outline">
+        <ListFilter data-icon="inline-start" aria-hidden />
         {t.requests.apply}
       </Button>
     </form>

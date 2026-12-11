@@ -1,5 +1,6 @@
 "use client";
 
+import { LogIn } from "lucide-react";
 import { useActionState, useId } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,6 +53,7 @@ export function LoginForm({ next }: { next: string }) {
       ) : null}
 
       <Button type="submit" className="w-full" disabled={isPending}>
+        <LogIn data-icon="inline-start" aria-hidden />
         {isPending ? t.login.submitting : t.login.submit}
       </Button>
     </form>

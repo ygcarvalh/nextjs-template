@@ -1,5 +1,6 @@
 "use client";
 
+import { Save } from "lucide-react";
 import { type FormEvent, useId, useState } from "react";
 import { useProblemToast } from "@/components/problem-toast";
 import { Button } from "@/components/ui/button";
@@ -70,6 +71,7 @@ export function ProfileForm({ email, name }: { email: string; name: string | nul
       ) : null}
 
       <Button type="submit" disabled={saving || !interactive}>
+        <Save data-icon="inline-start" aria-hidden />
         {saving ? t.settings.saving : t.settings.save}
       </Button>
     </form>

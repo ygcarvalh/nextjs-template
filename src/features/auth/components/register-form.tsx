@@ -1,5 +1,6 @@
 "use client";
 
+import { UserPlus } from "lucide-react";
 import { useActionState, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -85,6 +86,7 @@ export function RegisterForm() {
       ) : null}
 
       <Button type="submit" className="w-full" disabled={isPending}>
+        <UserPlus data-icon="inline-start" aria-hidden />
         {isPending ? t.register.submitting : t.register.submit}
       </Button>
     </form>

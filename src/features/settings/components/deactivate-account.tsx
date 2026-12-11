@@ -1,5 +1,6 @@
 "use client";
 
+import { UserX } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +28,7 @@ export function DeactivateAccount({ email }: { email: string }) {
       </div>
 
       <Button type="submit" variant="destructive" disabled={typed !== email}>
+        <UserX data-icon="inline-start" aria-hidden />
         {t.settings.deactivate}
       </Button>
     </form>

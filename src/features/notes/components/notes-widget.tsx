@@ -84,7 +84,7 @@ export function NotesWidget() {
           placeholder={t.notes.placeholder}
         />
         <Button type="submit" disabled={isSaving}>
-          <Plus aria-hidden />
+          <Plus data-icon="inline-start" aria-hidden />
           {isSaving ? t.notes.adding : t.notes.add}
         </Button>
       </form>
