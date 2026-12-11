@@ -14,6 +14,11 @@ const COMPOSITION_FILES = [
   "e2e/backend/index.ts",
 ];
 
+const DISCARDED_EXTRAS: Record<Backend, string[]> = {
+  local: ["test/local-backend.ts"],
+  api: [],
+};
+
 const MARKED_FILES = [
   ".env.example",
   ".husky/pre-push",
@@ -74,6 +79,9 @@ export function applyBackend(chosen: Backend): void {
 
   rmSync(`src/backend/${discarded}`, { recursive: true, force: true });
   rmSync(`e2e/backend/${discarded}.ts`, { force: true });
+  for (const path of DISCARDED_EXTRAS[discarded]) {
+    rmSync(path, { force: true });
+  }
   rmSync("scripts", { recursive: true, force: true });
 }
 
