@@ -1,9 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  exchangeCredentials,
-  exchangeRefresh,
-  revokeRefresh,
-} from "@/features/auth/server/token-exchange";
+import { exchangeCredentials, exchangeRefresh, revokeRefresh } from "@/backend/api/token-exchange";
 
 const pair = { access_token: "a", refresh_token: "r" };
 

@@ -1,7 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { sessionGate } from "@/backend/gate";
 import { classifyRoute, type RouteVerdict } from "@/features/auth/server/route-gate";
-import { ACCESS_COOKIE, REFRESH_COOKIE } from "@/features/auth/server/session-cookie";
-import { applyRotation, rotateSession } from "@/features/auth/server/session-rotation";
 import { clientAddress, logRequestReceived } from "@/lib/edge-request";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { REQUEST_ID_HEADER, resolveRequestId } from "@/lib/request-id";
@@ -74,25 +73,18 @@ export default async function proxy(request: NextRequest) {
 
   const headers = new Headers(request.headers);
   headers.set(REQUEST_ID_HEADER, requestId);
-  const rotation = await rotateSession(
-    {
-      access: request.cookies.get(ACCESS_COOKIE)?.value,
-      refresh: request.cookies.get(REFRESH_COOKIE)?.value,
-    },
-    headers,
-    requestId,
-  );
+  const gate = await sessionGate.open(request, headers, requestId);
 
-  if (!rotation.signedIn && route.guarded) {
+  if (!gate.signedIn && route.guarded) {
     return tagged(route.api ? unauthorized() : toSignIn(request), requestId);
   }
 
-  if (rotation.signedIn && route.signedOutOnly) {
+  if (gate.signedIn && route.signedOutOnly) {
     return tagged(NextResponse.redirect(new URL(SIGNED_IN_HOME, request.url)), requestId);
   }
 
   const response = tagged(NextResponse.next({ request: { headers } }), requestId);
-  applyRotation(response, rotation);
+  gate.seal(response);
   return response;
 }
 

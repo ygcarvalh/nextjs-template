@@ -7,7 +7,7 @@ const provider = vi.hoisted(() => ({
   destroy: vi.fn(),
 }));
 
-vi.mock("@/features/auth/server/api-session", () => ({ apiSessionProvider: provider }));
+vi.mock("@/backend", () => ({ backend: { session: provider } }));
 
 describe("session composition", () => {
   beforeEach(() => {

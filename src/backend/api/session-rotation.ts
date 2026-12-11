@@ -1,12 +1,8 @@
 import type { NextResponse } from "next/server";
-import { withCookie } from "@/features/auth/server/forwarded-cookies";
-import { expiresWithin, lifetimeSeconds } from "@/features/auth/server/jwt-claims";
-import {
-  ACCESS_COOKIE,
-  REFRESH_COOKIE,
-  tokenCookieOptions,
-} from "@/features/auth/server/session-cookie";
-import { exchangeRefresh, type TokenPair } from "@/features/auth/server/token-exchange";
+import { withCookie } from "@/backend/api/forwarded-cookies";
+import { expiresWithin, lifetimeSeconds } from "@/backend/api/jwt-claims";
+import { ACCESS_COOKIE, REFRESH_COOKIE, tokenCookieOptions } from "@/backend/api/session-cookie";
+import { exchangeRefresh, type TokenPair } from "@/backend/api/token-exchange";
 
 const ACCESS_SKEW_MS = 60_000;
 

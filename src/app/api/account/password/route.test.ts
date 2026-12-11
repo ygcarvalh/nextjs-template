@@ -1,18 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { getSession, apiSend } = vi.hoisted(() => ({
+const { getSession, changePassword } = vi.hoisted(() => ({
   getSession: vi.fn(),
-  apiSend: vi.fn(),
+  changePassword: vi.fn(),
 }));
 
 vi.mock("@/features/auth/server", () => ({ getSession }));
-vi.mock("@/lib/api-client", async () => {
-  const actual = await vi.importActual<typeof import("@/lib/api-client")>("@/lib/api-client");
-  return { ApiError: actual.ApiError, apiSend };
-});
+vi.mock("@/backend", () => ({ backend: { account: { changePassword }, requests: {} } }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 
-const { ApiError } = await import("@/lib/api-client");
+const { ApiError } = await import("@/backend/errors");
 const { POST } = await import("@/app/api/account/password/route");
 
 function change(body: unknown): Request {
@@ -38,23 +35,23 @@ describe("POST /api/account/password", () => {
       name: null,
       role: "user",
     });
-    apiSend.mockResolvedValue(undefined);
+    changePassword.mockResolvedValue(undefined);
   });
 
   it("refuses a caller with no session", async () => {
     getSession.mockResolvedValue(null);
 
     expect((await POST(change(GOOD))).status).toBe(401);
-    expect(apiSend).not.toHaveBeenCalled();
+    expect(changePassword).not.toHaveBeenCalled();
   });
 
-  it("hands both passwords to the API under its own names", async () => {
+  it("hands both passwords to the backend", async () => {
     const response = await POST(change(GOOD));
 
     expect(response.status).toBe(200);
-    expect(apiSend).toHaveBeenCalledWith("POST", "/auth/password", {
-      current_password: "old-password",
-      new_password: "new-password",
+    expect(changePassword).toHaveBeenCalledWith({
+      currentPassword: "old-password",
+      newPassword: "new-password",
     });
   });
 
@@ -66,11 +63,11 @@ describe("POST /api/account/password", () => {
     const response = await POST(change(body));
 
     expect(response.status).toBe(400);
-    expect(apiSend).not.toHaveBeenCalled();
+    expect(changePassword).not.toHaveBeenCalled();
   });
 
   it("passes the API's refusal through, with its correlation id", async () => {
-    apiSend.mockRejectedValue(new ApiError(403, "Current password is incorrect", "req-2"));
+    changePassword.mockRejectedValue(new ApiError(403, "Current password is incorrect", "req-2"));
 
     const response = await POST(change(GOOD));
 

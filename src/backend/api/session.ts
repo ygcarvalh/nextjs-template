@@ -1,9 +1,10 @@
 import "server-only";
+import { apiGet, apiSend } from "@/backend/api/client";
+import { exchangeCredentials, revokeRefresh } from "@/backend/api/token-exchange";
+import { clearTokens, readTokens, writeTokens } from "@/backend/api/tokens";
+import { ApiError } from "@/backend/errors";
 import type { SessionProvider } from "@/features/auth/server/session-provider";
-import { exchangeCredentials, revokeRefresh } from "@/features/auth/server/token-exchange";
-import { clearTokens, readTokens, writeTokens } from "@/features/auth/server/tokens";
 import { toSession, type UserRead, userReadSchema } from "@/features/auth/types";
-import { ApiError, apiGet, apiSend } from "@/lib/api-client";
 import { outboundRequestId } from "@/lib/request-id-server";
 
 const CONFLICT = 409;

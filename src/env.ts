@@ -1,13 +1,13 @@
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
+import { backendEnv } from "./backend/env";
 
 export const env = createEnv({
+  extends: [backendEnv],
   shared: {
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   },
   server: {
-    API_URL: z.url(),
-    API_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
     FEATURE_FLAGS: z.string().default("notes"),
     SERVICE_NAME: z.string().min(1).default("nextjs-template"),
     LOG_LEVEL: z
@@ -25,8 +25,6 @@ export const env = createEnv({
   },
   runtimeEnv: {
     NODE_ENV: process.env.NODE_ENV,
-    API_URL: process.env.API_URL,
-    API_TIMEOUT_MS: process.env.API_TIMEOUT_MS,
     FEATURE_FLAGS: process.env.FEATURE_FLAGS,
     SERVICE_NAME: process.env.SERVICE_NAME,
     LOG_LEVEL: process.env.LOG_LEVEL,

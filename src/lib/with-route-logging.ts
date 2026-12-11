@@ -1,5 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
+import { backend } from "@/backend";
 import { logger } from "@/lib/logger";
 import { recordRequest } from "@/lib/metrics";
 import { runWithRequestId } from "@/lib/request-context";
@@ -14,9 +15,22 @@ function methodOf(args: unknown[]): string {
   return first instanceof Request ? first.method : "GET";
 }
 
-function report(route: string, method: string, status: number, startedAt: number): void {
+function report(
+  route: string,
+  method: string,
+  status: number,
+  startedAt: number,
+  requestId: string,
+): void {
   const durationSeconds = (performance.now() - startedAt) / 1000;
   recordRequest({ method, route, status, durationSeconds });
+  backend.requests.record?.({
+    requestId,
+    method,
+    path: route,
+    statusCode: status,
+    durationMs: durationSeconds * 1000,
+  });
   const event = {
     method,
     path: route,
@@ -41,10 +55,10 @@ export function withRouteLogging<A extends unknown[]>(route: string, handler: Ro
       try {
         const response = await handler(...args);
         response.headers.set(REQUEST_ID_HEADER, requestId);
-        report(route, method, response.status, startedAt);
+        report(route, method, response.status, startedAt, requestId);
         return response;
       } catch (error) {
-        report(route, method, SERVER_ERROR_STATUS, startedAt);
+        report(route, method, SERVER_ERROR_STATUS, startedAt, requestId);
         logger.error({ err: error, path: route }, "unhandled route error");
         throw error;
       }

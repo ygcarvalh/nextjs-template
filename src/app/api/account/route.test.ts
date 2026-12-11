@@ -1,18 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { getSession, apiSend } = vi.hoisted(() => ({
+const { getSession, updateProfile } = vi.hoisted(() => ({
   getSession: vi.fn(),
-  apiSend: vi.fn(),
+  updateProfile: vi.fn(),
 }));
 
 vi.mock("@/features/auth/server", () => ({ getSession }));
-vi.mock("@/lib/api-client", async () => {
-  const actual = await vi.importActual<typeof import("@/lib/api-client")>("@/lib/api-client");
-  return { ApiError: actual.ApiError, apiSend };
-});
+vi.mock("@/backend", () => ({ backend: { account: { updateProfile }, requests: {} } }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 
-const { ApiError } = await import("@/lib/api-client");
+const { ApiError } = await import("@/backend/errors");
 const { PATCH } = await import("@/app/api/account/route");
 
 function patch(body: unknown, contentType = "application/json"): Request {
@@ -32,7 +29,7 @@ describe("PATCH /api/account", () => {
       name: "Ada",
       role: "user",
     });
-    apiSend.mockResolvedValue(undefined);
+    updateProfile.mockResolvedValue(undefined);
   });
 
   it("refuses a caller with no session", async () => {
@@ -41,14 +38,14 @@ describe("PATCH /api/account", () => {
     const response = await PATCH(patch({ name: "Ada", email: "ada@example.com" }));
 
     expect(response.status).toBe(401);
-    expect(apiSend).not.toHaveBeenCalled();
+    expect(updateProfile).not.toHaveBeenCalled();
   });
 
   it("passes the profile to the API", async () => {
     const response = await PATCH(patch({ name: "Grace", email: "grace@example.com" }));
 
     expect(response.status).toBe(200);
-    expect(apiSend).toHaveBeenCalledWith("PATCH", "/users/me", {
+    expect(updateProfile).toHaveBeenCalledWith({
       name: "Grace",
       email: "grace@example.com",
     });
@@ -57,7 +54,7 @@ describe("PATCH /api/account", () => {
   it("trims what it was given", async () => {
     await PATCH(patch({ name: "  Grace  ", email: " grace@example.com " }));
 
-    expect(apiSend).toHaveBeenCalledWith("PATCH", "/users/me", {
+    expect(updateProfile).toHaveBeenCalledWith({
       name: "Grace",
       email: "grace@example.com",
     });
@@ -66,7 +63,7 @@ describe("PATCH /api/account", () => {
   it("sends a cleared name as null", async () => {
     await PATCH(patch({ name: "", email: "ada@example.com" }));
 
-    expect(apiSend).toHaveBeenCalledWith("PATCH", "/users/me", {
+    expect(updateProfile).toHaveBeenCalledWith({
       name: null,
       email: "ada@example.com",
     });
@@ -76,7 +73,7 @@ describe("PATCH /api/account", () => {
     const response = await PATCH(patch({ email: "not-an-email" }));
 
     expect(response.status).toBe(400);
-    expect(apiSend).not.toHaveBeenCalled();
+    expect(updateProfile).not.toHaveBeenCalled();
   });
 
   it("refuses a body that is not JSON", async () => {
@@ -86,7 +83,7 @@ describe("PATCH /api/account", () => {
   });
 
   it("passes the API's refusal through, with its correlation id", async () => {
-    apiSend.mockRejectedValue(new ApiError(409, "Email already registered", "req-1"));
+    updateProfile.mockRejectedValue(new ApiError(409, "Email already registered", "req-1"));
 
     const response = await PATCH(patch({ name: "Ada", email: "taken@example.com" }));
 
@@ -98,7 +95,7 @@ describe("PATCH /api/account", () => {
   });
 
   it("lets anything that is not an API failure crash", async () => {
-    apiSend.mockRejectedValue(new TypeError("fetch failed"));
+    updateProfile.mockRejectedValue(new TypeError("fetch failed"));
 
     await expect(PATCH(patch({ name: "Ada", email: "ada@example.com" }))).rejects.toBeInstanceOf(
       TypeError,

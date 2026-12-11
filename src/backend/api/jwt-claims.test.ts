@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { expiresWithin, lifetimeSeconds, readExpiry } from "@/features/auth/server/jwt-claims";
+import { expiresWithin, lifetimeSeconds, readExpiry } from "@/backend/api/jwt-claims";
 
 function token(payload: object): string {
   const encoded = btoa(JSON.stringify(payload)).replace(/\+/g, "-").replace(/\//g, "_");

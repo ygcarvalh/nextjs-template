@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 async function load(appUrl: string) {
   vi.resetModules();
   vi.stubEnv("NEXT_PUBLIC_APP_URL", appUrl);
-  return import("@/features/auth/server/session-cookie");
+  return import("@/backend/api/session-cookie");
 }
 
 describe("token cookie names", () => {

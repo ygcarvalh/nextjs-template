@@ -1,13 +1,13 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { ApiError } from "@/backend/errors";
 import {
   rememberChromePreference,
   savePreferences,
 } from "@/features/preferences/server/preferences";
 import { parseTheme } from "@/features/preferences/types";
 import { DEFAULT_LOCALE, parseLocale } from "@/i18n/locale";
-import { ApiError } from "@/lib/api-client";
 import { LOCALE_COOKIE, preferenceCookieOptions } from "@/lib/cookies";
 
 async function remember(patch: Parameters<typeof savePreferences>[0]): Promise<void> {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { cookieJar, mockNextHeaders } from "../../../../test/next-headers";
+import { cookieJar, mockNextHeaders } from "../../../test/next-headers";
 
 function token(expSeconds: number): string {
   const payload = btoa(JSON.stringify({ exp: expSeconds }))
@@ -12,7 +12,7 @@ async function load(initial: Record<string, string> = {}) {
   vi.resetModules();
   const jar = cookieJar(initial);
   mockNextHeaders(jar);
-  const tokens = await import("@/features/auth/server/tokens");
+  const tokens = await import("@/backend/api/tokens");
   return { jar, tokens };
 }
 

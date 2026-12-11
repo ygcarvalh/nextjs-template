@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError, apiGet, apiSend, readMessage, readRequestId } from "@/lib/api-client";
+import { apiGet, apiSend, readMessage, readRequestId } from "@/backend/api/client";
+import { ApiError } from "@/backend/errors";
 
 const { readTokens, writeTokens, clearTokens, exchangeRefresh, outboundRequestId } = vi.hoisted(
   () => ({
@@ -11,8 +12,8 @@ const { readTokens, writeTokens, clearTokens, exchangeRefresh, outboundRequestId
   }),
 );
 
-vi.mock("@/features/auth/server/tokens", () => ({ readTokens, writeTokens, clearTokens }));
-vi.mock("@/features/auth/server/token-exchange", () => ({ exchangeRefresh }));
+vi.mock("@/backend/api/tokens", () => ({ readTokens, writeTokens, clearTokens }));
+vi.mock("@/backend/api/token-exchange", () => ({ exchangeRefresh }));
 vi.mock("@/lib/request-id-server", () => ({ outboundRequestId }));
 
 function answer(body: unknown, status = 200, headers: Record<string, string> = {}): Response {

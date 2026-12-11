@@ -1,5 +1,5 @@
 import "server-only";
-import { ApiError } from "@/lib/api-client";
+import { ApiError } from "@/backend/errors";
 import type { FormState } from "@/lib/form-state";
 
 export function failure(error: unknown, fallback: string): FormState {

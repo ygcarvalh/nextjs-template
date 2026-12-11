@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { withCookie } from "@/features/auth/server/forwarded-cookies";
+import { withCookie } from "@/backend/api/forwarded-cookies";
 
 describe("withCookie", () => {
   it("replaces a cookie that is already there", () => {

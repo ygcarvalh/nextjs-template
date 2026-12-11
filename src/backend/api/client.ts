@@ -1,26 +1,13 @@
 import "server-only";
+import { exchangeRefresh } from "@/backend/api/token-exchange";
+import { clearTokens, readTokens, writeTokens } from "@/backend/api/tokens";
+import { ApiError } from "@/backend/errors";
 import { env } from "@/env";
-import { exchangeRefresh } from "@/features/auth/server/token-exchange";
-import { clearTokens, readTokens, writeTokens } from "@/features/auth/server/tokens";
 import { REQUEST_ID_HEADER, sanitizeRequestId } from "@/lib/request-id";
 import { outboundRequestId } from "@/lib/request-id-server";
 
 const UNAUTHORIZED = 401;
 const NO_CONTENT = 204;
-
-export class ApiError extends Error {
-  readonly status: number;
-  readonly requestId: string | null;
-  readonly expired: boolean;
-
-  constructor(status: number, message: string, requestId: string | null, expired = false) {
-    super(message);
-    this.name = "ApiError";
-    this.status = status;
-    this.requestId = requestId;
-    this.expired = expired;
-  }
-}
 
 export function readMessage(body: unknown, fallback: string): string {
   if (typeof body !== "object" || body === null) {

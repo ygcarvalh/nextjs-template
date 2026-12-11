@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { backend } from "@/backend";
+import { ApiError } from "@/backend/errors";
 import { getSession } from "@/features/auth/server";
 import { MIN_PASSWORD_LENGTH } from "@/features/auth/types";
-import { ApiError, apiSend } from "@/lib/api-client";
 import { readJsonBody } from "@/lib/http";
 import { withRouteLogging } from "@/lib/with-route-logging";
 
@@ -36,9 +37,9 @@ async function handlePost(request: Request) {
   }
 
   try {
-    await apiSend("POST", "/auth/password", {
-      current_password: parsed.data.currentPassword,
-      new_password: parsed.data.newPassword,
+    await backend.account.changePassword({
+      currentPassword: parsed.data.currentPassword,
+      newPassword: parsed.data.newPassword,
     });
   } catch (error) {
     if (error instanceof ApiError) {

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { backend } from "@/backend";
 import { getSession } from "@/features/auth/server";
 import { RequestsEmpty } from "@/features/requests/components/requests-empty";
 import { RequestsFilters } from "@/features/requests/components/requests-filters";
 import { RequestsPager } from "@/features/requests/components/requests-pager";
 import { RequestsTable } from "@/features/requests/components/requests-table";
 import { parseRequestFilters } from "@/features/requests/filters";
-import { listRequests } from "@/features/requests/server/requests";
 import { getDictionary, getLocale } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,7 +33,7 @@ export default async function RequestsPage({
   }
 
   const filters = parseRequestFilters(params);
-  const page = await listRequests(filters);
+  const page = await backend.requests.list(filters);
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-12">

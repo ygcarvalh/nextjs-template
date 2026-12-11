@@ -1,11 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { backend } from "@/backend";
 import { destroySession } from "@/features/auth/server/session";
-import { apiSend } from "@/lib/api-client";
 
 export async function deactivateAccount(): Promise<void> {
-  await apiSend("DELETE", "/users/me");
+  await backend.account.deleteAccount();
   await destroySession();
   redirect("/");
 }

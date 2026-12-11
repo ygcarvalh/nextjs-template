@@ -1,13 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "@/lib/api-client";
 import { cookieJar, type Jar, mockNextHeaders } from "../../../../test/next-headers";
 
-const { apiGet, apiSend } = vi.hoisted(() => ({ apiGet: vi.fn(), apiSend: vi.fn() }));
+const { read, save } = vi.hoisted(() => ({ read: vi.fn(), save: vi.fn() }));
 
-vi.mock("@/lib/api-client", async () => {
-  const actual = await vi.importActual<typeof import("@/lib/api-client")>("@/lib/api-client");
-  return { ApiError: actual.ApiError, apiGet, apiSend };
-});
+vi.mock("@/backend", () => ({ backend: { preferences: { read, save } } }));
 
 async function load(): Promise<{
   jar: Jar;
@@ -24,8 +20,8 @@ describe("readPreferences", () => {
     vi.clearAllMocks();
   });
 
-  it("maps what the API stored", async () => {
-    apiGet.mockResolvedValue({
+  it("maps what the backend stored", async () => {
+    read.mockResolvedValue({
       locale: "pt-BR",
       theme: "dark",
       show_request_id: false,
@@ -42,7 +38,7 @@ describe("readPreferences", () => {
   });
 
   it("falls back to the default language for one it does not ship", async () => {
-    apiGet.mockResolvedValue({
+    read.mockResolvedValue({
       locale: "fr-FR",
       theme: "system",
       show_request_id: true,
@@ -54,40 +50,21 @@ describe("readPreferences", () => {
   });
 
   it("returns nothing for a visitor with no account", async () => {
-    apiGet.mockRejectedValue(new ApiError(401, "no session", null));
+    read.mockResolvedValue(null);
     const { module } = await load();
 
     await expect(module.readPreferences()).resolves.toBeNull();
-  });
-
-  it("returns nothing when the row is malformed", async () => {
-    apiGet.mockResolvedValue({
-      locale: "pt-BR",
-      theme: "sepia",
-      show_request_id: true,
-      features: null,
-    });
-    const { module } = await load();
-
-    await expect(module.readPreferences()).resolves.toBeNull();
-  });
-
-  it("lets anything that is not an API failure through", async () => {
-    apiGet.mockRejectedValue(new TypeError("fetch failed"));
-    const { module } = await load();
-
-    await expect(module.readPreferences()).rejects.toBeInstanceOf(TypeError);
   });
 });
 
 describe("savePreferences", () => {
   it("patches only what changed", async () => {
-    apiSend.mockResolvedValue(undefined);
+    save.mockResolvedValue(undefined);
     const { module } = await load();
 
     await module.savePreferences({ theme: "light" });
 
-    expect(apiSend).toHaveBeenCalledWith("PATCH", "/users/me/preferences", { theme: "light" });
+    expect(save).toHaveBeenCalledWith({ theme: "light" });
   });
 });
 
@@ -97,7 +74,7 @@ describe("adoptStoredPreferences", () => {
   });
 
   it("writes the account's language and chrome into cookies", async () => {
-    apiGet.mockResolvedValue({
+    read.mockResolvedValue({
       locale: "pt-BR",
       theme: "dark",
       show_request_id: false,
@@ -115,7 +92,7 @@ describe("adoptStoredPreferences", () => {
   });
 
   it("leaves the cookies alone when there is nothing stored", async () => {
-    apiGet.mockRejectedValue(new ApiError(401, "no session", null));
+    read.mockResolvedValue(null);
     const { jar, module } = await load();
 
     await module.adoptStoredPreferences();

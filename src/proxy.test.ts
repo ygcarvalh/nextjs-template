@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { exchangeRefresh } = vi.hoisted(() => ({ exchangeRefresh: vi.fn() }));
 
-vi.mock("@/features/auth/server/token-exchange", () => ({ exchangeRefresh }));
+vi.mock("@/backend/api/token-exchange", () => ({ exchangeRefresh }));
 
 const { default: proxy } = await import("@/proxy");
 

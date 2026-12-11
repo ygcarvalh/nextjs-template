@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { listRequests } from "@/features/requests/server/requests";
 
 const { apiGet } = vi.hoisted(() => ({ apiGet: vi.fn() }));
 
-vi.mock("@/lib/api-client", () => ({ apiGet }));
+vi.mock("@/backend/api/client", () => ({ apiGet }));
+
+const { apiRequests } = await import("@/backend/api/requests");
 
 const filters = { outcome: null, path: null, requestId: null, cursor: null };
 
@@ -20,7 +21,7 @@ const row = {
   outcome: "success",
 };
 
-describe("listRequests", () => {
+describe("apiRequests.list", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -28,14 +29,14 @@ describe("listRequests", () => {
   it("asks for a bounded page and parses it", async () => {
     apiGet.mockResolvedValue({ items: [row], limit: 20, next_cursor: null });
 
-    await expect(listRequests(filters)).resolves.toMatchObject({ next_cursor: null });
+    await expect(apiRequests.list(filters)).resolves.toMatchObject({ next_cursor: null });
     expect(apiGet).toHaveBeenCalledWith("/requests?limit=20");
   });
 
   it("carries a cursor into the next page", async () => {
     apiGet.mockResolvedValue({ items: [row], limit: 20, next_cursor: "cur" });
 
-    await expect(listRequests({ ...filters, cursor: "cur" })).resolves.toMatchObject({
+    await expect(apiRequests.list({ ...filters, cursor: "cur" })).resolves.toMatchObject({
       next_cursor: "cur",
     });
     expect(apiGet).toHaveBeenCalledWith("/requests?limit=20&cursor=cur");
@@ -44,6 +45,6 @@ describe("listRequests", () => {
   it("returns nothing when the page is malformed", async () => {
     apiGet.mockResolvedValue({ items: [{ ...row, status_code: "200" }], limit: 20 });
 
-    await expect(listRequests(filters)).resolves.toBeNull();
+    await expect(apiRequests.list(filters)).resolves.toBeNull();
   });
 });

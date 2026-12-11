@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { backend } from "@/backend";
+import { ApiError } from "@/backend/errors";
 import { getSession } from "@/features/auth/server";
-import { ApiError, apiSend } from "@/lib/api-client";
 import { readJsonBody } from "@/lib/http";
 import { withRouteLogging } from "@/lib/with-route-logging";
 
@@ -27,7 +28,7 @@ async function handlePatch(request: Request) {
   }
 
   try {
-    await apiSend("PATCH", "/users/me", {
+    await backend.account.updateProfile({
       email: parsed.data.email,
       name: parsed.data.name === "" ? null : parsed.data.name,
     });

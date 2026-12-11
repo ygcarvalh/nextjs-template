@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { cache } from "react";
+import { backend } from "@/backend";
 import {
   type ChromePreferences,
   parseChromePreferences,
@@ -9,14 +10,10 @@ import {
 import {
   DEFAULT_PREFERENCES,
   type Preferences,
-  preferencesSchema,
   type StoredPreferences,
 } from "@/features/preferences/types";
 import { parseLocale } from "@/i18n/locale";
-import { ApiError, apiGet, apiSend } from "@/lib/api-client";
 import { LOCALE_COOKIE, PREFERENCES_COOKIE, preferenceCookieOptions } from "@/lib/cookies";
-
-const PATH = "/users/me/preferences";
 
 function fromApi(stored: StoredPreferences): Preferences {
   return {
@@ -28,19 +25,12 @@ function fromApi(stored: StoredPreferences): Preferences {
 }
 
 export const readPreferences = cache(async (): Promise<Preferences | null> => {
-  try {
-    const parsed = preferencesSchema.safeParse(await apiGet<StoredPreferences>(PATH));
-    return parsed.success ? fromApi(parsed.data) : null;
-  } catch (error) {
-    if (error instanceof ApiError) {
-      return null;
-    }
-    throw error;
-  }
+  const stored = await backend.preferences.read();
+  return stored ? fromApi(stored) : null;
 });
 
 export async function savePreferences(patch: Partial<StoredPreferences>): Promise<void> {
-  await apiSend<StoredPreferences>("PATCH", PATH, patch);
+  await backend.preferences.save(patch);
 }
 
 export async function adoptStoredPreferences(): Promise<void> {

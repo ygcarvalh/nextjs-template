@@ -1,12 +1,8 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { lifetimeSeconds } from "@/features/auth/server/jwt-claims";
-import {
-  ACCESS_COOKIE,
-  REFRESH_COOKIE,
-  tokenCookieOptions,
-} from "@/features/auth/server/session-cookie";
-import type { TokenPair } from "@/features/auth/server/token-exchange";
+import { lifetimeSeconds } from "@/backend/api/jwt-claims";
+import { ACCESS_COOKIE, REFRESH_COOKIE, tokenCookieOptions } from "@/backend/api/session-cookie";
+import type { TokenPair } from "@/backend/api/token-exchange";
 
 export type StoredTokens = { access: string | null; refresh: string | null };
 

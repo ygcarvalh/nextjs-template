@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "@/lib/api-client";
+import { ApiError } from "@/backend/errors";
 
 const {
   apiGet,
@@ -21,15 +21,12 @@ const {
   outboundRequestId: vi.fn<() => Promise<string | null>>(),
 }));
 
-vi.mock("@/lib/api-client", async () => {
-  const actual = await vi.importActual<typeof import("@/lib/api-client")>("@/lib/api-client");
-  return { ApiError: actual.ApiError, apiGet, apiSend };
-});
-vi.mock("@/features/auth/server/tokens", () => ({ readTokens, writeTokens, clearTokens }));
-vi.mock("@/features/auth/server/token-exchange", () => ({ exchangeCredentials, revokeRefresh }));
+vi.mock("@/backend/api/client", () => ({ apiGet, apiSend }));
+vi.mock("@/backend/api/tokens", () => ({ readTokens, writeTokens, clearTokens }));
+vi.mock("@/backend/api/token-exchange", () => ({ exchangeCredentials, revokeRefresh }));
 vi.mock("@/lib/request-id-server", () => ({ outboundRequestId }));
 
-const { apiSessionProvider } = await import("@/features/auth/server/api-session");
+const { apiSessionProvider } = await import("@/backend/api/session");
 
 const user = { id: 7, email: "ada@example.com", name: "Ada", role: "admin" };
 

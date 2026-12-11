@@ -6,9 +6,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { env } from "@/env";
 import { getSession } from "@/features/auth/server";
 import {
-  apiFeatures,
   enabledFlags,
   followsEnvironment,
+  servedFeatures,
 } from "@/features/preferences/server/features";
 import { readPreferences } from "@/features/preferences/server/preferences";
 import { DEFAULT_PREFERENCES } from "@/features/preferences/types";
@@ -36,7 +36,7 @@ export default async function SettingsPage() {
     readPreferences(),
     enabledFlags(),
     followsEnvironment(),
-    apiFeatures(),
+    servedFeatures(),
   ]);
 
   if (!session) {

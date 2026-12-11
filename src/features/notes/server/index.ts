@@ -1,4 +1,5 @@
 import "server-only";
+import { backend } from "@/backend";
 import { createInMemoryNotesRepository } from "@/features/notes/server/in-memory-notes-repository";
 import { createNotesService } from "@/features/notes/server/notes-service";
 
@@ -11,4 +12,4 @@ export {
 } from "@/features/notes/server/notes-service";
 export { createInMemoryNotesRepository };
 
-export const notesService = createNotesService(createInMemoryNotesRepository());
+export const notesService = createNotesService(backend.notes);
