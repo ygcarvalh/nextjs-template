@@ -3,8 +3,15 @@ import { z } from "zod";
 import { getSession } from "@/features/auth/server";
 import { notesService } from "@/features/notes/server";
 import { createNoteSchema } from "@/features/notes/types";
+import { enabledFlags } from "@/features/preferences/server/features";
 import { readJsonBody } from "@/lib/http";
 import { withRouteLogging } from "@/lib/with-route-logging";
+
+async function disabled() {
+  return (await enabledFlags()).has("notes")
+    ? null
+    : NextResponse.json({ error: "Not found" }, { status: 404 });
+}
 
 function unauthorized() {
   return NextResponse.json({ error: "Authentication required" }, { status: 401 });
@@ -16,13 +23,18 @@ async function handleGet() {
     return unauthorized();
   }
 
-  return NextResponse.json({ notes: await notesService.list(session) });
+  return (await disabled()) ?? NextResponse.json({ notes: await notesService.list(session) });
 }
 
 async function handlePost(request: Request) {
   const session = await getSession();
   if (!session) {
     return unauthorized();
+  }
+
+  const off = await disabled();
+  if (off) {
+    return off;
   }
 
   const body = await readJsonBody(request);

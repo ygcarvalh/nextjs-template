@@ -3,8 +3,12 @@ import type { Session } from "@/features/auth/types";
 import { MAX_NOTES_PER_OWNER } from "@/features/notes/server/notes-service";
 
 const getSessionMock = vi.hoisted(() => vi.fn());
+const enabledFlagsMock = vi.hoisted(() => vi.fn());
 
 vi.mock("@/features/auth/server", () => ({ getSession: getSessionMock }));
+vi.mock("@/features/preferences/server/features", () => ({
+  enabledFlags: enabledFlagsMock,
+}));
 vi.mock("@/backend", async () => {
   const { createInMemoryNotesRepository } = await import(
     "@/features/notes/server/in-memory-notes-repository"
@@ -34,6 +38,16 @@ describe("notes route handler", () => {
   beforeEach(() => {
     getSessionMock.mockReset();
     getSessionMock.mockResolvedValue(sessionFor("alice"));
+    enabledFlagsMock.mockReset();
+    enabledFlagsMock.mockResolvedValue(new Set(["notes"]));
+  });
+
+  it("answers 404 to every method while the notes flag is off", async () => {
+    enabledFlagsMock.mockResolvedValue(new Set());
+    const { GET, POST } = await loadRoute();
+
+    expect((await GET()).status).toBe(404);
+    expect((await POST(postRequest({ text: "hello" }))).status).toBe(404);
   });
 
   it("GET returns an empty list for a new session", async () => {

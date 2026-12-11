@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { NotesWidget } from "@/features/notes";
 import { enabledFlags } from "@/features/preferences/server/features";
 import { getDictionary } from "@/i18n/server";
@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function NotesPage() {
   if (!(await enabledFlags()).has("notes")) {
-    notFound();
+    redirect("/settings");
   }
 
   return (
