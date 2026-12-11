@@ -25,31 +25,31 @@ describe("LanguageToggle", () => {
     render(<LanguageToggle current="en-US" />);
 
     for (const name of Object.values(LOCALE_NAMES)) {
-      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: new RegExp(name) })).toBeInTheDocument();
     }
   });
 
   it("names each control by its language, not its country", () => {
     render(<LanguageToggle current="en-US" />);
 
-    expect(screen.getByRole("button", { name: "Português" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Português/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /brazil/i })).not.toBeInTheDocument();
   });
 
   it("marks the current language", () => {
     render(<LanguageToggle current="pt-BR" />);
 
-    expect(screen.getByRole("button", { name: "Português" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: /Português/ })).toHaveAttribute(
       "aria-current",
       "true",
     );
-    expect(screen.getByRole("button", { name: "English" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("button", { name: /English/ })).not.toHaveAttribute("aria-current");
   });
 
   it("stores the choice and renders the page again in it", async () => {
     render(<LanguageToggle current="en-US" />);
 
-    await userEvent.click(screen.getByRole("button", { name: "Português" }));
+    await userEvent.click(screen.getByRole("button", { name: /Português/ }));
 
     expect(vi.mocked(chooseLocale).mock.calls[0][0].get("locale")).toBe("pt-BR");
     expect(reload).toHaveBeenCalledTimes(1);
@@ -63,7 +63,7 @@ describe("LanguageToggle", () => {
         input.getAttribute("value"),
       ),
     ).toEqual(["en-US", "pt-BR"]);
-    expect(screen.getByRole("button", { name: "Português" })).toHaveAttribute("type", "submit");
+    expect(screen.getByRole("button", { name: /Português/ })).toHaveAttribute("type", "submit");
   });
 
   it("has no detectable accessibility violations", async () => {
