@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ready } from "../support";
+import { ready, signIn } from "../support";
 
 test("creates a note and shows it after a reload", async ({ page }) => {
   await page.goto("/notes");
@@ -22,14 +22,20 @@ test("answers an unknown URL with a real 404", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /nothing at this address/i })).toBeVisible();
 });
 
-test("signing out closes access again", async ({ page }) => {
-  await page.goto("/notes");
-  await ready(page);
+test.describe("a session of its own", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
 
-  await page.getByRole("button", { name: "Account and preferences" }).click();
-  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  test("signing out closes access again", async ({ page }) => {
+    await page.goto("/login");
+    await signIn(page);
+    await expect(page).toHaveURL("/notes");
+    await ready(page);
 
-  await expect(page).toHaveURL("/");
-  await page.goto("/notes");
-  await expect(page).toHaveURL("/login?next=%2Fnotes");
+    await page.getByRole("button", { name: "Account and preferences" }).click();
+    await page.getByRole("menuitem", { name: "Sign out" }).click();
+
+    await expect(page).toHaveURL("/");
+    await page.goto("/notes");
+    await expect(page).toHaveURL("/login?next=%2Fnotes");
+  });
 });
