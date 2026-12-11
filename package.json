@@ -23,7 +23,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "verify": "pnpm typecheck && pnpm lint && pnpm test:coverage && pnpm build",
-    "backend:setup": "node --experimental-strip-types scripts/setup.ts",
+    "backend:setup": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/setup.ts",
     "prepare": "husky"
   },
   "lint-staged": {

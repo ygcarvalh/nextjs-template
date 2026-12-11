@@ -40,6 +40,19 @@ describe("keepOnlyBackend", () => {
     expect(keepOnlyBackend(source, "api")).toBe("shared\nAPI_URL=x\ntail");
   });
 
+  it("closes the gap a dropped section leaves", () => {
+    const gapped = "a\n\n<!-- [api:start] -->\nx\n<!-- [api:end] -->\n\nb";
+
+    expect(keepOnlyBackend(gapped, "local")).toBe("a\n\nb");
+  });
+
+  it("always drops the setup section", () => {
+    const setup = "a\n<!-- [setup:start] -->\nrun it\n<!-- [setup:end] -->\nb";
+
+    expect(keepOnlyBackend(setup, "api")).toBe("a\nb");
+    expect(keepOnlyBackend(setup, "local")).toBe("a\nb");
+  });
+
   it("leaves a file with no markers alone", () => {
     expect(keepOnlyBackend("a\nb", "api")).toBe("a\nb");
   });

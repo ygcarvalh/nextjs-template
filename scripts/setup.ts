@@ -46,7 +46,7 @@ export function keepOnlyBackend(source: string, chosen: Backend): string {
     }
   }
 
-  return kept.join("\n");
+  return kept.join("\n").replace(/\n{3,}/g, "\n\n");
 }
 
 export function dropSetupScript(manifest: string): string {
