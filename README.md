@@ -149,7 +149,7 @@ The browser never sees a token. `POST /auth/login` returns an access and a refre
 
 An access token lasts 30 minutes and a refresh token a week, so something has to rotate them. Two places do:
 
-- `src/proxy.ts`, before a render. It is the only layer that can write a cookie *and* rewrite the forwarded `cookie` header, so the navigation that triggered the refresh does not render as signed out.
+- `src/proxy.ts`, before a render. It is the only layer that can write a cookie _and_ rewrite the forwarded `cookie` header, so the navigation that triggered the refresh does not render as signed out.
 - `src/lib/api-client.ts`, on a 401. It refreshes once, replays the call, and gives up if the refresh is refused. A cookie write from a render is refused by Next, so that failure is swallowed deliberately and the proxy persists the rotation on the next request.
 
 Signing out retires the token. `destroy()` posts the refresh token to `POST /auth/logout`, which marks its stored row revoked, and then clears the cookies — so a copy of that token taken beforehand is dead too. Changing a password revokes every refresh token the account has.
@@ -172,7 +172,17 @@ Two loggers write, because the edge runtime cannot run pino:
 - `src/lib/logger.ts` is pino, for everything in the Node runtime. `withRouteLogging` wraps a route handler and writes one `request` line with the status and duration. `AsyncLocalStorage` carries the ID, so no call site has to pass it.
 
 ```json
-{"level":"info","timestamp":"2026-08-20T20:29:45.997Z","service":"nextjs-template","request_id":"single-sink-002","method":"GET","path":"/api/health","status_code":200,"duration_ms":0.304,"event":"request"}
+{
+  "level": "info",
+  "timestamp": "2026-08-20T20:29:45.997Z",
+  "service": "nextjs-template",
+  "request_id": "single-sink-002",
+  "method": "GET",
+  "path": "/api/health",
+  "status_code": 200,
+  "duration_ms": 0.304,
+  "event": "request"
+}
 ```
 
 Lines record method, path, status, duration, client IP and the correlation ID. Bodies, query values and headers stay out, so there is no redaction list to keep current.
