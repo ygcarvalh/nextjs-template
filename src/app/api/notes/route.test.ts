@@ -5,6 +5,12 @@ import { MAX_NOTES_PER_OWNER } from "@/features/notes/server/notes-service";
 const getSessionMock = vi.hoisted(() => vi.fn());
 
 vi.mock("@/features/auth/server", () => ({ getSession: getSessionMock }));
+vi.mock("@/backend", async () => {
+  const { createInMemoryNotesRepository } = await import(
+    "@/features/notes/server/in-memory-notes-repository"
+  );
+  return { backend: { notes: createInMemoryNotesRepository(), requests: {} } };
+});
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 
 function sessionFor(userId: string): Session {

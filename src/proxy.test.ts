@@ -1,21 +1,15 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { exchangeRefresh } = vi.hoisted(() => ({ exchangeRefresh: vi.fn() }));
+const { open, seal } = vi.hoisted(() => ({ open: vi.fn(), seal: vi.fn() }));
 
-vi.mock("@/backend/api/token-exchange", () => ({ exchangeRefresh }));
+vi.mock("@/backend/gate", () => ({ sessionGate: { open } }));
 
 const { default: proxy } = await import("@/proxy");
 
-function token(expSeconds: number): string {
-  const payload = btoa(JSON.stringify({ exp: expSeconds }))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_");
-  return `header.${payload}.signature`;
+function signIn(): void {
+  open.mockResolvedValue({ signedIn: true, seal });
 }
-
-const FRESH = token(Math.floor(Date.now() / 1000) + 3600);
-const STALE = token(Math.floor(Date.now() / 1000) + 10);
 
 function request(
   path: string,
@@ -33,6 +27,7 @@ function request(
 
 beforeEach(() => {
   vi.clearAllMocks();
+  open.mockResolvedValue({ signedIn: false, seal });
   vi.spyOn(console, "log").mockImplementation(() => {});
 });
 
@@ -106,78 +101,59 @@ describe("the gate", () => {
   });
 
   it("lets a signed-in visitor through", async () => {
-    const response = await proxy(request("/notes", { cookies: `access=${FRESH}` }));
+    signIn();
+
+    const response = await proxy(request("/notes"));
 
     expect(response.status).toBe(200);
   });
 
   it("sends a signed-in visitor away from the sign-in page", async () => {
-    const response = await proxy(request("/login", { cookies: `access=${FRESH}` }));
+    signIn();
+
+    const response = await proxy(request("/login"));
 
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe("http://localhost:3000/notes");
   });
 
   it("sends a signed-in visitor away from the sign-up page too", async () => {
-    const response = await proxy(request("/register", { cookies: `access=${FRESH}` }));
+    signIn();
+
+    const response = await proxy(request("/register"));
 
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe("http://localhost:3000/notes");
   });
 
   it("leaves a POST to the sign-in page alone", async () => {
-    const response = await proxy(request("/login", { cookies: `access=${FRESH}`, method: "POST" }));
+    signIn();
+
+    const response = await proxy(request("/login", { method: "POST" }));
 
     expect(response.status).toBe(200);
   });
 });
 
-describe("the refresh", () => {
-  it("rotates a token that is about to expire and forwards the new one", async () => {
-    exchangeRefresh.mockResolvedValue({ access_token: FRESH, refresh_token: FRESH });
+describe("the session gate", () => {
+  it("is asked with the request, the forwarded headers and the correlation id", async () => {
+    await proxy(request("/", { headers: { "x-request-id": "abc-123" } }));
 
-    const response = await proxy(
-      request("/notes", { cookies: `access=${STALE}; refresh=${FRESH}` }),
-    );
-
-    expect(exchangeRefresh).toHaveBeenCalledTimes(1);
-    expect(response.status).toBe(200);
-    expect(response.cookies.get("access")?.value).toBe(FRESH);
-    expect(response.headers.get("x-middleware-override-headers")).toContain("cookie");
+    expect(open).toHaveBeenCalledWith(expect.any(NextRequest), expect.any(Headers), "abc-123");
   });
 
-  it("rotates when the access cookie is gone but the refresh one is not", async () => {
-    exchangeRefresh.mockResolvedValue({ access_token: FRESH, refresh_token: FRESH });
+  it("seals the response of a visit it lets through", async () => {
+    signIn();
 
-    const response = await proxy(request("/notes", { cookies: `refresh=${FRESH}` }));
+    const response = await proxy(request("/notes"));
 
-    expect(response.status).toBe(200);
+    expect(seal).toHaveBeenCalledWith(response);
   });
 
-  it("does not rotate a token with time left on it", async () => {
-    await proxy(request("/notes", { cookies: `access=${FRESH}; refresh=${FRESH}` }));
+  it("seals nothing when it turns the visitor away", async () => {
+    await proxy(request("/notes"));
 
-    expect(exchangeRefresh).not.toHaveBeenCalled();
-  });
-
-  it("signs the visitor out when the refresh is refused", async () => {
-    exchangeRefresh.mockResolvedValue(null);
-
-    const response = await proxy(
-      request("/notes", { cookies: `access=${STALE}; refresh=${FRESH}` }),
-    );
-
-    expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toContain("/login");
-  });
-
-  it("clears both cookies on a public page after a refused refresh", async () => {
-    exchangeRefresh.mockResolvedValue(null);
-
-    const response = await proxy(request("/", { cookies: `access=${STALE}; refresh=${FRESH}` }));
-
-    expect(response.cookies.get("access")?.value).toBe("");
-    expect(response.cookies.get("refresh")?.value).toBe("");
+    expect(seal).not.toHaveBeenCalled();
   });
 });
 
@@ -194,17 +170,12 @@ describe("the rate limit", () => {
     expect(flood.at(-1)?.headers.get("retry-after")).toBeTruthy();
   });
 
-  it("leaves server actions to the API to throttle", async () => {
+  it("leaves server actions to the backend to throttle", async () => {
+    signIn();
     const attempts = [];
     for (let attempt = 0; attempt < 40; attempt += 1) {
       attempts.push(
-        await proxy(
-          request("/notes", {
-            method: "POST",
-            cookies: `access=${FRESH}`,
-            headers: { "x-real-ip": "10.0.0.13" },
-          }),
-        ),
+        await proxy(request("/notes", { method: "POST", headers: { "x-real-ip": "10.0.0.13" } })),
       );
     }
 
