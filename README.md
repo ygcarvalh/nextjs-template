@@ -162,7 +162,7 @@ Open `/register` to create an account. The database is the file at `DATABASE_PAT
 ## Authentication
 
 <!-- [api:start] -->
-Sign-in goes to the sibling `fastapi-template`, which is the only thing that verifies a password. Point `API_URL` at it and seed an account there, or open one at `/register`; there is no demo account in this repository any more.
+Sign-in goes to the sibling `fastapi-template`, which is the only thing that verifies a password. Point `API_URL` at it and seed an account there, or open one at `/register`. For a demo account, see [Demo data](#demo-data).
 
 Signing up is `POST /users` followed by the ordinary sign-in, so a newcomer never meets a form they have nothing to type into yet. Rate limiting and the refusal of an address that already has an account both come from the API. The meter beside the password box reads length and character variety and nothing else — it does not know a famous password when it sees one, and the floor the form enforces is still the API's eight characters.
 
@@ -183,6 +183,18 @@ Accounts live in the SQLite database. Passwords are stored as salted scrypt hash
 <!-- [local:end] -->
 
 To use a different identity provider, write an adapter satisfying `SessionProvider` and change one binding in `src/features/auth/server/session.ts`. Nothing outside that file names an implementation.
+
+## Demo data
+
+Set `SEED_DEMO_DATA=true` in `.env.local` and start the server to get an account to sign in with: `demo@example.com` / `demo-password-1`.
+<!-- [local:start] -->
+It also gets five notes, and the request log is filled with a few sample requests, so every screen has something on it.
+<!-- [local:end] -->
+<!-- [api:start] -->
+It is registered on the API with a plain `POST /users`, so the API has to be answering when the server starts; a refusal because it already exists is ignored.
+<!-- [api:end] -->
+
+The seed is refused when `NODE_ENV` is `production`, so a known password never ships, and it does nothing the second time.
 
 ## Observability
 

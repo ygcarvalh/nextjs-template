@@ -15,6 +15,10 @@ export const env = createEnv({
       .default("info"),
     LOG_FORMAT: z.enum(["json", "console"]).default("json"),
     LOG_FILE: z.string().min(1).optional(),
+    SEED_DEMO_DATA: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
     METRICS_ENABLED: z
       .enum(["true", "false"])
       .default("true")
@@ -31,6 +35,7 @@ export const env = createEnv({
     LOG_FORMAT: process.env.LOG_FORMAT,
     LOG_FILE: process.env.LOG_FILE,
     METRICS_ENABLED: process.env.METRICS_ENABLED,
+    SEED_DEMO_DATA: process.env.SEED_DEMO_DATA,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
   },
   emptyStringAsUndefined: true,

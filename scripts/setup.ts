@@ -11,6 +11,7 @@ const COMPOSITION_FILES = [
   "src/backend/index.ts",
   "src/backend/gate.ts",
   "src/backend/env.ts",
+  "src/backend/seed.ts",
   "e2e/backend/index.ts",
 ];
 

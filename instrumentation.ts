@@ -10,4 +10,11 @@ export async function register() {
 
   metrics();
   logger.info({ event: "server.start" });
+
+  const { env } = await import("@/env");
+  if (env.SEED_DEMO_DATA && env.NODE_ENV !== "production") {
+    const { seedDemoData } = await import("@/backend/seed");
+    await seedDemoData();
+    logger.info({ event: "demo.seeded" });
+  }
 }
