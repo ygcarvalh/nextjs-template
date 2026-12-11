@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { flagState, parseFlags, resolveFlags, serializeFlags } from "@/lib/flags";
+import { flagState, parseFlags, serializeFlags } from "@/lib/flags";
 
 describe("parseFlags", () => {
   it("takes the names it knows", () => {
@@ -26,20 +26,6 @@ describe("serializeFlags", () => {
 
   it("writes nothing for nothing", () => {
     expect(serializeFlags([])).toBe("");
-  });
-});
-
-describe("resolveFlags", () => {
-  it("follows the environment when the account named nothing", () => {
-    expect([...resolveFlags("notes", null)]).toEqual(["notes"]);
-  });
-
-  it("lets the account's list win", () => {
-    expect([...resolveFlags("notes", "")]).toEqual([]);
-  });
-
-  it("lets the account turn something on the environment left out", () => {
-    expect([...resolveFlags("", "notes")]).toEqual(["notes"]);
   });
 });
 

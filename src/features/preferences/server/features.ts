@@ -3,11 +3,11 @@ import { cache } from "react";
 import { env } from "@/env";
 import { readPreferences } from "@/features/preferences/server/preferences";
 import { ApiError, apiGet } from "@/lib/api-client";
-import { type Flag, resolveFlags } from "@/lib/flags";
+import { type Flag, parseFlags } from "@/lib/flags";
 
 export const enabledFlags = cache(async (): Promise<Set<Flag>> => {
   const preferences = await readPreferences();
-  return resolveFlags(env.FEATURE_FLAGS, preferences?.features ?? null);
+  return parseFlags(preferences?.features ?? env.FEATURE_FLAGS);
 });
 
 export const followsEnvironment = cache(async (): Promise<boolean> => {

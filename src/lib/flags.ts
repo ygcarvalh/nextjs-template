@@ -15,10 +15,6 @@ export function serializeFlags(flags: Iterable<Flag>): string {
   return FLAGS.filter((flag) => chosen.has(flag)).join(",");
 }
 
-export function resolveFlags(environment: string, override: string | null): Set<Flag> {
-  return parseFlags(override ?? environment);
-}
-
 export function flagState(flags: Set<Flag>): Record<Flag, boolean> {
   return Object.fromEntries(FLAGS.map((flag) => [flag, flags.has(flag)])) as Record<Flag, boolean>;
 }
