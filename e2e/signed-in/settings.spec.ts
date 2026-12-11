@@ -37,13 +37,17 @@ test("remembers the toast reference setting across a reload", async ({ page }) =
   await ready(page);
   const toggle = page.getByRole("switch", { name: /correlation id/i });
   const before = await toggle.getAttribute("aria-checked");
+  const saved = page.waitForResponse(
+    (response) => response.request().method() === "POST" && response.url().endsWith("/settings"),
+  );
 
   await submitUntil(
     () => toggle.click(),
     () => expect(toggle).not.toHaveAttribute("aria-checked", before ?? "", { timeout: 6000 }),
   );
 
-  await page.reload();
+  await saved;
+  await page.goto("/settings");
   await expect(page.getByRole("switch", { name: /correlation id/i })).not.toHaveAttribute(
     "aria-checked",
     before ?? "",
@@ -73,4 +77,22 @@ test("switches the language and the whole screen follows", async ({ page }) => {
     },
     () => expect(page.getByRole("heading", { name: "Settings" })).toBeVisible({ timeout: 6000 }),
   );
+});
+
+test("turning notes off hides it everywhere and sends the user to settings", async ({ page }) => {
+  await page.goto("/settings");
+  await ready(page);
+
+  await page.getByRole("switch", { name: "notes" }).click();
+  await expect(page.getByText("This account has its own list")).toBeVisible();
+
+  await page.goto("/notes");
+  await expect(page).toHaveURL(/\/settings$/);
+  await expect(page.getByRole("link", { name: "Notes" })).toHaveCount(0);
+  expect((await page.request.get("/api/notes")).status()).toBe(404);
+
+  await page.getByRole("button", { name: "Follow the environment again" }).click();
+  await expect(page.getByText("follows the environment's list")).toBeVisible();
+  await page.goto("/notes");
+  await expect(page.getByRole("heading", { name: "Notes" })).toBeVisible();
 });
