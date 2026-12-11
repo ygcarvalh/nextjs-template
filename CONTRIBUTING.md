@@ -15,12 +15,23 @@ Node 22.13+ and pnpm 11. `engines` in `package.json` names both ranges and `.npm
 ```bash
 pnpm verify                              # typecheck, lint, coverage, build
 pnpm audit --prod --audit-level moderate  # known advisories in what ships
-pnpm test:e2e                            # needs the sibling API running
+pnpm test:e2e                            # browser suite
 ```
 
+<!-- [api:start] -->
 `pnpm verify` needs `.env.local`: the build imports `src/env.ts`, which has no default for `API_URL` on purpose. There is no CI workflow, so those three are the whole gate. The hooks run most of it for you: `lint-staged` on commit, `commitlint` on the message, and on push typecheck, the unit suite, and the browser suite when the API answers — it says so and skips when it does not.
+<!-- [api:end] -->
+<!-- [local:start] -->
+`pnpm verify` needs no `.env.local`. There is no CI workflow, so those three are the whole gate. The hooks run most of it for you: `lint-staged` on commit, `commitlint` on the message, and on push typecheck, the unit suite and the browser suite.
+<!-- [local:end] -->
 
+
+<!-- [api:start] -->
 `pnpm test:e2e` drives a production build against a live `fastapi-template`. Run `pnpm exec playwright install chromium` once after cloning and again after a `@playwright/test` bump; the browser build is keyed to the package version. Start it with `docker compose up -d` in that repository; the suite registers an account of its own and deactivates it afterwards, or takes `E2E_EMAIL` and `E2E_PASSWORD` if you would rather name one. It fails in one second with a readable message when the API is not answering.
+<!-- [api:end] -->
+<!-- [local:start] -->
+`pnpm test:e2e` drives a production build against its own throwaway SQLite file. Run `pnpm exec playwright install chromium` once after cloning and again after a `@playwright/test` bump; the browser build is keyed to the package version.
+<!-- [local:end] -->
 
 ## Commits
 

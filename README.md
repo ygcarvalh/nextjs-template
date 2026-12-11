@@ -68,17 +68,22 @@ src/
     not-found.tsx              # 404 for any unmatched URL
     error.tsx, global-error.tsx, loading.tsx
     robots.ts, sitemap.ts
+  backend/
+    contract.ts                # what the app needs from a backend
+    errors.ts                  # the one error a backend raises
+    index.ts, gate.ts, env.ts  # which backend is bound
+<!-- [api:start] -->
+    api/                       # FastAPI: HTTP client, token cookies, refresh rotation, adapters
+<!-- [api:end] -->
+<!-- [local:start] -->
+    local/                     # SQLite: users, sessions, preferences, notes, request log
+<!-- [local:end] -->
   features/
     auth/
       server/
         route-gate.ts          # which paths are public, guarded, or signed-out only
-        session-rotation.ts    # refreshes the pair for the proxy and forwards the new token
         session-provider.ts    # the port
-        api-session.ts         # the adapter — replace this one
-        session.ts             # the composition point
-        token-exchange.ts      # login and refresh against the API, edge safe
-        tokens.ts              # the two httpOnly cookies
-        jwt-claims.ts          # reads exp; never verifies
+        session.ts             # reads the session through the backend
         auth-actions.ts        # sign in / sign up / sign out (Server Actions)
         safe-redirect.ts       # open-redirect guard
       password-strength.ts     # the advisory reading behind the meter
@@ -102,7 +107,6 @@ src/
   i18n/                        # dictionaries, negotiation, provider
   hooks/use-copy.ts
   lib/
-    api-client.ts              # the only thing that talks to the API
     request.ts                 # the browser's fetch wrapper
     security-headers.ts, http.ts, rate-limit.ts, utils.ts, flags.ts, outcome.ts
     logger.ts, metrics.ts, with-route-logging.ts
@@ -124,6 +128,16 @@ Two boundaries have tooling behind them. Biome's `noRestrictedImports` stops com
 
 ## Setup
 
+<!-- [setup:start] -->
+Choose the backend once, right after cloning. This rewrites the repository to keep only that one and removes the setup script:
+
+```bash
+pnpm backend:setup
+```
+
+`local` keeps SQLite (`node:sqlite`, nothing else to run). `api` keeps the FastAPI client for the sibling `fastapi-template` with PostgreSQL in containers. Pass `--backend local` or `--backend api` to skip the prompt.
+
+<!-- [setup:end] -->
 ```bash
 pnpm install
 cp .env.example .env.local
@@ -135,12 +149,19 @@ cp .env.example .env.local
 pnpm dev
 ```
 
-Open http://localhost:3000. The notes example lives at `/notes`, behind the gate. Sign in with an account from the API, which has to be running: `docker compose up -d` in the `fastapi-template` repository.
+Open http://localhost:3000. The notes example lives at `/notes`, behind the gate.
+<!-- [api:start] -->
+Sign in with an account from the API, which has to be running: `docker compose up -d` in the `fastapi-template` repository.
+<!-- [api:end] -->
+<!-- [local:start] -->
+Open `/register` to create an account. The database is the file at `DATABASE_PATH` (`./data/app.db`), created on first use.
+<!-- [local:end] -->
 
 `pnpm dev:logs` runs the same server and feeds the shared log directory the search stack reads. It forces `LOG_FORMAT=json` and writes only the JSON lines to the file, because Next's own dev output is prose and a log pipeline parses what it is given — the terminal still shows everything. See [Observability](#observability).
 
 ## Authentication
 
+<!-- [api:start] -->
 Sign-in goes to the sibling `fastapi-template`, which is the only thing that verifies a password. Point `API_URL` at it and seed an account there, or open one at `/register`; there is no demo account in this repository any more.
 
 Signing up is `POST /users` followed by the ordinary sign-in, so a newcomer never meets a form they have nothing to type into yet. Rate limiting and the refusal of an address that already has an account both come from the API. The meter beside the password box reads length and character variety and nothing else — it does not know a famous password when it sees one, and the floor the form enforces is still the API's eight characters.
@@ -153,6 +174,13 @@ An access token lasts 30 minutes and a refresh token a week, so something has to
 - `src/lib/api-client.ts`, on a 401. It refreshes once, replays the call, and gives up if the refresh is refused. A cookie write from a render is refused by Next, so that failure is swallowed deliberately and the proxy persists the rotation on the next request.
 
 Signing out retires the token. `destroy()` posts the refresh token to `POST /auth/logout`, which marks its stored row revoked, and then clears the cookies — so a copy of that token taken beforehand is dead too. Changing a password revokes every refresh token the account has.
+<!-- [api:end] -->
+
+<!-- [local:start] -->
+Accounts live in the SQLite database. Passwords are stored as salted scrypt hashes and compared in constant time, and an address that does not exist costs the same time to refuse as a wrong password. A sign-in creates a random 32 byte token, keeps only its SHA-256 in the `sessions` table, and sets it as an httpOnly cookie (`__Host-` prefixed on https) for seven days.
+
+`src/proxy.ts` asks the backend gate whether the cookie names a live session, so a deleted or expired session lands on the sign-in page instead of looping. The protected layout checks again. Changing a password ends every other session, and deactivating an account deletes its sessions, preferences and notes with it.
+<!-- [local:end] -->
 
 To use a different identity provider, write an adapter satisfying `SessionProvider` and change one binding in `src/features/auth/server/session.ts`. Nothing outside that file names an implementation.
 
@@ -287,7 +315,12 @@ Defined and validated in `src/env.ts`, which `next.config.ts` imports so an inva
 
 Everything that needs to know the origin reads `NEXT_PUBLIC_APP_URL`: `metadataBase`, `robots.txt`, the sitemap, whether the token cookies are `Secure` and `__Host-` prefixed, and whether the CSP sends `upgrade-insecure-requests`. Set it to your real https origin in production.
 
+<!-- [api:start] -->
 `API_URL` points at the backend, including its version prefix. It is server-only on purpose: the browser has no business knowing where the API lives.
+<!-- [api:end] -->
+<!-- [local:start] -->
+`DATABASE_PATH` is the SQLite file, `./data/app.db` by default. The folder is created on first use and git ignores it. Put it on a persistent volume in production.
+<!-- [local:end] -->
 
 ## Security
 
@@ -307,13 +340,24 @@ pnpm build       # production build
 pnpm verify      # typecheck + lint + coverage + build
 ```
 
+<!-- [api:start] -->
 `pnpm verify` reads `.env.local` for the build step, because `src/env.ts` has no default for `API_URL` and an unset one is meant to fail the build rather than production. Copy `.env.example` first, as [Setup](#setup) says.
+<!-- [api:end] -->
+<!-- [local:start] -->
+`pnpm verify` needs no database: `DATABASE_PATH` has a default and nothing opens the file until a request arrives.
+<!-- [local:end] -->
 
 Hooks are the gate, because there is no CI workflow: `lint-staged` on commit, `commitlint` on the message, and on push typecheck, the unit suite, and the browser suite whenever the sibling API is answering — it says so and skips when it is not. `pnpm audit --prod --audit-level moderate` stays yours to run.
 
 Pushing the browser suite into the hook is deliberate. Every defect this template shipped and then fixed in its first days — a select that rendered but did nothing readable in the dark, a control that changed state and saved nothing, a rate limit that left a form pending forever — was invisible to the unit suite and obvious to the browser one.
 
+<!-- [api:start] -->
 `pnpm test:e2e` drives a production build against a live API, so it needs `fastapi-template` up. It registers an account of its own for each run, because the signed-in specs change a name and a password and should not be doing that to an account you use, and deactivates it again on the way out; set `E2E_EMAIL` and `E2E_PASSWORD` to point at an existing one instead, and the suite leaves it alone.
+<!-- [api:end] -->
+<!-- [local:start] -->
+`pnpm test:e2e` drives a production build against its own throwaway database at `test-results/e2e.db`, registers an account through the app for each run and deletes the file on the way out. Nothing else needs to be running.
+<!-- [local:end] -->
+
 
 The toast is covered there rather than only in unit tests: a spec intercepts `POST /api/notes`, forces a 500 and a 409, and asserts the error and warning treatments, the correlation id in the body, and that the copy button really puts it on the clipboard.
 

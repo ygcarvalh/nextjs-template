@@ -37,6 +37,7 @@ export default defineConfig({
     },
     env: {
       API_URL: "http://127.0.0.1:8000/api/v1",
+      DATABASE_PATH: ":memory:",
       NEXT_PUBLIC_APP_URL: "http://localhost:3000",
       FEATURE_FLAGS: "notes",
       LOG_LEVEL: "silent",
@@ -47,7 +48,7 @@ export default defineConfig({
         test: {
           name: "server",
           environment: "node",
-          include: ["src/**/*.test.ts"],
+          include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
         },
       },
       {

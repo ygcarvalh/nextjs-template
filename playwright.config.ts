@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { serverEnv } from "./e2e/backend";
 import { STORAGE_STATE } from "./e2e/support";
 
 const PORT = Number(process.env.E2E_PORT ?? 3200);
@@ -38,7 +39,7 @@ export default defineConfig({
     timeout: 180_000,
     env: {
       NEXT_PUBLIC_APP_URL: baseURL,
-      API_URL: process.env.API_URL ?? "http://127.0.0.1:8000/api/v1",
+      ...serverEnv,
       FEATURE_FLAGS: process.env.FEATURE_FLAGS ?? "notes",
     },
   },

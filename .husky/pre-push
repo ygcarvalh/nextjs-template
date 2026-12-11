@@ -1,6 +1,7 @@
 pnpm typecheck
 pnpm test
 
+# [api:start]
 # The browser suite is the only one that catches a control that renders but does
 # nothing, so it runs whenever it can. It needs the sibling API, and refusing to
 # push because that is not running would only teach people to skip the hook.
@@ -10,3 +11,9 @@ if curl --silent --fail --max-time 2 "${API_HEALTH%/api/v1}/health" > /dev/null 
 else
   echo "pre-push: skipping the browser suite, the API at $API_HEALTH is not answering"
 fi
+# [api:end]
+# [local:start]
+# The browser suite is the only one that catches a control that renders but does
+# nothing, and it needs nothing but this repository.
+pnpm test:e2e
+# [local:end]
