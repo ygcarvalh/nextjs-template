@@ -44,7 +44,7 @@ describe("verification gates", () => {
 
   it("advertises the number of browser flows that exist", () => {
     const declared = specFiles("e2e")
-      .map((file) => repoFile(file).match(/^test\(/gm)?.length ?? 0)
+      .map((file) => repoFile(file).match(/^\s*test\(/gm)?.length ?? 0)
       .reduce((total, count) => total + count, 0);
 
     expect(declared).toBe(BROWSER_FLOW_COUNT);
