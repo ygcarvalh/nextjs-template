@@ -33,42 +33,43 @@ export const ptBR: Dictionary = {
   home: {
     eyebrow: "Next.js 16 · App Router · TypeScript",
     heading: "Um ponto de partida que se defende em revisão de código.",
-    lede: "Grupos de rota público e privado, uma sessão que fala com uma API de verdade, cabeçalhos de segurança em toda resposta e uma bateria de testes que barra o build.",
+    lede: "Grupos de rota público e privado, uma sessão atrás de um backend substituível, SQLite ou FastAPI, cabeçalhos de segurança em toda resposta e uma bateria de testes que barra o build.",
     tryExample: "Ver o exemplo protegido",
     healthCheck: "Verificar a saúde",
-    gateNote: "O exemplo fica atrás do portão, então esse primeiro link passa pelo login.",
+    gateNote:
+      "O exemplo fica atrás do portão, então esse primeiro link passa pelo login. Suba o servidor com SEED_DEMO_DATA=true para entrar como demo@example.com.",
     decisionsHeading: "Quatro decisões estruturais",
     treesTitle: "Público e privado são árvores separadas",
     treesBody:
       "Os grupos de rota mantêm as páginas de divulgação longe do aplicativo autenticado, cada um com o seu próprio cabeçalho e o seu próprio 404.",
-    sessionTitle: "Trocar a sessão custa uma linha",
+    sessionTitle: "O backend fica atrás de um contrato",
     sessionBody:
-      "Uma única ligação nomeia o adaptador. O que vem pronto fala com o template FastAPI ao lado; troque-o e nada abaixo dele muda.",
+      "Sessões, contas, preferências e o log de requisições passam por um único contrato, com um adaptador por backend. Troque o adaptador e nada abaixo dele muda.",
     storageTitle: "O armazenamento fica atrás de uma porta",
     storageBody:
-      "O serviço depende de uma interface, então o repositório em memória vira um banco sem tocar em nenhum route handler.",
+      "O serviço depende de uma interface, então o repositório por trás dele pode ser memória ou banco sem tocar em nenhum route handler.",
     boundaryTitle: "Uma regra de lint sustenta a fronteira da feature",
     boundaryBody:
-      "Componentes não importam a camada de servidor de uma feature. E o middleware nunca é o único a checar a sessão: o layout e a API checam de novo.",
+      "Componentes não importam a camada de servidor de uma feature. E o middleware nunca é o único a checar a sessão: o layout e o backend checam de novo.",
   },
   login: {
     eyebrow: "Área protegida",
     title: "Entrar",
-    lede: "O exemplo de notas fica atrás do portão de sessão. Entre com uma conta da API.",
+    lede: "O exemplo de notas fica atrás do portão de sessão. Entre com a sua conta.",
     email: "E-mail",
     password: "Senha",
     submit: "Entrar",
     submitting: "Entrando…",
     incomplete: "Informe um e-mail e uma senha.",
     rejected: "Essas credenciais não correspondem a nenhuma conta.",
-    unavailable: "A API não respondeu. Confira se ela está no ar e tente de novo.",
+    unavailable: "O serviço não respondeu. Confira se ele está no ar e tente de novo.",
     noAccount: "Ainda não tem conta?",
     register: "Criar uma",
   },
   register: {
     eyebrow: "Conta nova",
     title: "Criar uma conta",
-    lede: "A conta fica guardada na API. Ao criar, a sessão já abre.",
+    lede: "Ao criar a conta, a sessão já abre.",
     email: "E-mail",
     name: "Nome (opcional)",
     password: "Senha",
@@ -107,8 +108,7 @@ export const ptBR: Dictionary = {
     appearanceLede:
       "O tema segue o sistema por padrão e fica guardado neste navegador. O idioma é um cookie, então sobrevive a um recarregamento.",
     profileHead: "Perfil",
-    profileLede:
-      "Os dois campos vão para a API. Trocar o endereço libera o antigo para outra pessoa.",
+    profileLede: "Trocar o endereço libera o antigo para outra pessoa.",
     name: "Nome",
     email: "E-mail",
     save: "Salvar",
@@ -141,14 +141,15 @@ export const ptBR: Dictionary = {
     flagsFollowing: "Esta conta segue a lista do ambiente.",
     flagsOverridden: "Esta conta tem a própria lista, então o ambiente não decide mais.",
     flagsUseEnvironment: "Voltar a seguir o ambiente",
-    requestsWithheld: "A API não está guardando log de requisições, então não há o que abrir.",
+    requestsWithheld: "Nenhum log de requisições está sendo guardado, então não há o que abrir.",
   },
   requests: {
     eyebrow: "Observabilidade",
     title: "Requisições",
     lede: "Uma linha por requisição, da mais recente para a mais antiga, com o id de correlação que você cola numa busca de logs.",
-    scopeAdmin: "Você é administrador, então isto lista todas as requisições que a API atendeu.",
-    scopeSelf: "Isto lista as requisições que a API atendeu para a sua conta.",
+    scopeAdmin:
+      "Você é administrador, então isto lista todas as requisições que o backend atendeu.",
+    scopeSelf: "Isto lista as requisições que o backend atendeu para a sua conta.",
     filterOutcome: "Resultado",
     outcomeAny: "Qualquer",
     outcomeSuccess: "Sucesso",
@@ -173,7 +174,7 @@ export const ptBR: Dictionary = {
     copyReference: "Copiar o id de correlação",
     copied: "Copiado",
     unavailable:
-      "Não foi possível ler o log de requisições. A API pode estar fora, ou a tabela desligada.",
+      "Não foi possível ler o log de requisições. O backend pode estar fora, ou o log desligado.",
   },
   toast: {
     region: "Notificações",

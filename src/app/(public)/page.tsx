@@ -1,17 +1,11 @@
 import { Activity, ArrowRight, Database, KeyRound, ShieldCheck, SquareStack } from "lucide-react";
 import Link from "next/link";
+import { setupCommands } from "@/backend/setup-commands";
 import { buttonVariants } from "@/components/ui/button";
 import { VerificationLedger } from "@/features/verification/components/verification-ledger";
 import type { Dictionary } from "@/i18n/dictionary";
 import { getDictionary } from "@/i18n/server";
 import { cn } from "@/lib/utils";
-
-const setupCommands = [
-  "git clone <this-repo> my-app && cd my-app",
-  "pnpm install",
-  "cp .env.example .env.local",
-  "pnpm dev",
-];
 
 function decisions(t: Dictionary) {
   return [
@@ -25,7 +19,7 @@ function decisions(t: Dictionary) {
       icon: KeyRound,
       title: t.home.sessionTitle,
       body: t.home.sessionBody,
-      source: "src/features/auth/server/session.ts",
+      source: "src/backend/contract.ts",
     },
     {
       icon: Database,
