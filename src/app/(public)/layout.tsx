@@ -12,10 +12,10 @@ export default async function PublicLayout({ children }: { children: React.React
   return (
     <>
       <SiteHeader navLabel={t.chrome.mainNavigation} brand={t.chrome.brand}>
-        <LanguageToggle current={locale} />
         <Link href="/login" className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}>
           {t.chrome.signIn}
         </Link>
+        <LanguageToggle current={locale} />
       </SiteHeader>
       <main id="main-content" className="flex-1">
         {children}
