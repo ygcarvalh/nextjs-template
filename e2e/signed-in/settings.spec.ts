@@ -55,7 +55,10 @@ test("switches the language and the whole screen follows", async ({ page }) => {
   await ready(page);
 
   await submitUntil(
-    () => page.getByRole("button", { name: "Português" }).click(),
+    async () => {
+      await page.getByRole("button", { name: "Language" }).click();
+      await page.getByRole("menuitem", { name: "Português" }).click();
+    },
     () => expect(page.getByRole("heading", { name: "Ajustes" })).toBeVisible({ timeout: 6000 }),
   );
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
@@ -64,7 +67,10 @@ test("switches the language and the whole screen follows", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Ajustes" })).toBeVisible();
 
   await submitUntil(
-    () => page.getByRole("button", { name: "English" }).click(),
+    async () => {
+      await page.getByRole("button", { name: "Idioma" }).click();
+      await page.getByRole("menuitem", { name: "English" }).click();
+    },
     () => expect(page.getByRole("heading", { name: "Settings" })).toBeVisible({ timeout: 6000 }),
   );
 });

@@ -4,12 +4,17 @@ import { axe } from "jest-axe";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { chooseLocale } from "@/features/preferences/server/preference-actions";
 import { LanguageToggle } from "@/i18n/components/language-toggle";
+import { enUS } from "@/i18n/dictionaries/en-US";
 import { LOCALE_NAMES } from "@/i18n/locale";
 
 const reload = vi.fn();
 vi.mock("@/features/preferences/server/preference-actions", () => ({
   chooseLocale: vi.fn().mockResolvedValue(undefined),
 }));
+
+async function openMenu() {
+  await userEvent.click(screen.getByRole("button", { name: enUS.chrome.language }));
+}
 
 describe("LanguageToggle", () => {
   beforeEach(() => {
@@ -21,49 +26,41 @@ describe("LanguageToggle", () => {
     vi.unstubAllGlobals();
   });
 
-  it("offers every language it ships", () => {
-    render(<LanguageToggle current="en-US" />);
-
-    for (const name of Object.values(LOCALE_NAMES)) {
-      expect(screen.getByRole("button", { name: new RegExp(name) })).toBeInTheDocument();
-    }
-  });
-
-  it("names each control by its language, not its country", () => {
-    render(<LanguageToggle current="en-US" />);
-
-    expect(screen.getByRole("button", { name: /Português/ })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /brazil/i })).not.toBeInTheDocument();
-  });
-
-  it("marks the current language", () => {
+  it("shows the current language on the one button", () => {
     render(<LanguageToggle current="pt-BR" />);
 
-    expect(screen.getByRole("button", { name: /Português/ })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: enUS.chrome.language })).toHaveTextContent("PT");
+  });
+
+  it("offers every language it ships, by its own name", async () => {
+    render(<LanguageToggle current="en-US" />);
+    await openMenu();
+
+    for (const name of Object.values(LOCALE_NAMES)) {
+      expect(await screen.findByRole("menuitem", { name })).toBeInTheDocument();
+    }
+    expect(screen.queryByRole("menuitem", { name: /brazil/i })).not.toBeInTheDocument();
+  });
+
+  it("marks the current language", async () => {
+    render(<LanguageToggle current="pt-BR" />);
+    await openMenu();
+
+    expect(await screen.findByRole("menuitem", { name: "Português" })).toHaveAttribute(
       "aria-current",
       "true",
     );
-    expect(screen.getByRole("button", { name: /English/ })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("menuitem", { name: "English" })).not.toHaveAttribute("aria-current");
   });
 
   it("stores the choice and renders the page again in it", async () => {
     render(<LanguageToggle current="en-US" />);
+    await openMenu();
 
-    await userEvent.click(screen.getByRole("button", { name: /Português/ }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Português" }));
 
     expect(vi.mocked(chooseLocale).mock.calls[0][0].get("locale")).toBe("pt-BR");
     expect(reload).toHaveBeenCalledTimes(1);
-  });
-
-  it("still submits without JavaScript", () => {
-    const { container } = render(<LanguageToggle current="en-US" />);
-
-    expect(
-      [...container.querySelectorAll('form input[name="locale"]')].map((input) =>
-        input.getAttribute("value"),
-      ),
-    ).toEqual(["en-US", "pt-BR"]);
-    expect(screen.getByRole("button", { name: /Português/ })).toHaveAttribute("type", "submit");
   });
 
   it("has no detectable accessibility violations", async () => {
