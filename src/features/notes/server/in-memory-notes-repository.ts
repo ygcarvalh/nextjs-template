@@ -9,11 +9,11 @@ export function createInMemoryNotesRepository(seed: readonly Note[] = []): Notes
       return notes.filter((note) => note.ownerId === ownerId).reverse();
     },
 
-    async countByOwner(ownerId) {
-      return notes.reduce((total, note) => (note.ownerId === ownerId ? total + 1 : total), 0);
-    },
-
-    async add(note) {
+    async add(note, limit) {
+      const owned = notes.filter((existing) => existing.ownerId === note.ownerId).length;
+      if (owned >= limit) {
+        return null;
+      }
       const created: Note = {
         ...note,
         id: crypto.randomUUID(),

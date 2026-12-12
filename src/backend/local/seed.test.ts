@@ -25,7 +25,7 @@ describe("the demo seed", () => {
       password: DEMO_ACCOUNT.password,
     });
 
-    await expect(notes.countByOwner(user?.userId ?? "")).resolves.toBe(DEMO_NOTES.length);
+    await expect(notes.listByOwner(user?.userId ?? "")).resolves.toHaveLength(DEMO_NOTES.length);
     const page = await requests.list({ outcome: null, path: null, requestId: null, cursor: null });
     expect(page?.items).toHaveLength(DEMO_REQUESTS.length);
   });

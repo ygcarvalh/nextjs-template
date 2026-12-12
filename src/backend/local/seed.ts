@@ -18,7 +18,7 @@ export async function seedDemoData(getDatabase: () => Database = database): Prom
 
   const notes = createNotes(getDatabase);
   for (const text of DEMO_NOTES) {
-    await notes.add({ ownerId: String(lastInsertRowid), text });
+    await notes.add({ ownerId: String(lastInsertRowid), text }, DEMO_NOTES.length);
   }
 
   const requests = createRequests(getDatabase);

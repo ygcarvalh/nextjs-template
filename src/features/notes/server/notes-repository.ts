@@ -4,6 +4,5 @@ export type NewNote = Pick<Note, "ownerId" | "text">;
 
 export interface NotesRepository {
   listByOwner(ownerId: string): Promise<Note[]>;
-  countByOwner(ownerId: string): Promise<number>;
-  add(note: NewNote): Promise<Note>;
+  add(note: NewNote, limit: number): Promise<Note | null>;
 }

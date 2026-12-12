@@ -82,7 +82,7 @@ describe("the local account", () => {
   it("deletes the account with everything it owns", async () => {
     const { account, signUp, notes, preferences, database, session } = await localBackend();
     const user = await signUp();
-    await notes.add({ ownerId: user.userId, text: "remember" });
+    await notes.add({ ownerId: user.userId, text: "remember" }, 10);
     await preferences.save({ theme: "dark" });
 
     await account.deleteAccount();

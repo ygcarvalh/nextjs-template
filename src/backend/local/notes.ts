@@ -23,23 +23,26 @@ export function createNotes(getDatabase: () => Database): NotesRepository {
       return rows.map(toNote);
     },
 
-    async countByOwner(ownerId) {
-      const row = getDatabase()
-        .prepare("SELECT COUNT(*) AS total FROM notes WHERE owner_id = ?")
-        .get(Number(ownerId)) as { total: number };
-      return row.total;
-    },
-
-    async add(note) {
+    async add(note, limit) {
       const created: Note = {
         ...note,
         id: crypto.randomUUID(),
         createdAt: new Date().toISOString(),
       };
-      getDatabase()
-        .prepare("INSERT INTO notes (id, owner_id, text, created_at) VALUES (?, ?, ?, ?)")
-        .run(created.id, Number(created.ownerId), created.text, created.createdAt);
-      return created;
+      const { changes } = getDatabase()
+        .prepare(
+          `INSERT INTO notes (id, owner_id, text, created_at)
+           SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM notes WHERE owner_id = ?) < ?`,
+        )
+        .run(
+          created.id,
+          Number(created.ownerId),
+          created.text,
+          created.createdAt,
+          Number(created.ownerId),
+          limit,
+        );
+      return changes === 0 ? null : created;
     },
   };
 }

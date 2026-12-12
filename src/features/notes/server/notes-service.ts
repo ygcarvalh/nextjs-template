@@ -20,13 +20,13 @@ export function createNotesService(repository: NotesRepository): NotesService {
     },
 
     async create(session, input) {
-      const existing = await repository.countByOwner(session.userId);
-      if (existing >= MAX_NOTES_PER_OWNER) {
-        return { ok: false, reason: "limit-reached", limit: MAX_NOTES_PER_OWNER };
-      }
-
-      const note = await repository.add({ ownerId: session.userId, text: input.text });
-      return { ok: true, note };
+      const note = await repository.add(
+        { ownerId: session.userId, text: input.text },
+        MAX_NOTES_PER_OWNER,
+      );
+      return note
+        ? { ok: true, note }
+        : { ok: false, reason: "limit-reached", limit: MAX_NOTES_PER_OWNER };
     },
   };
 }

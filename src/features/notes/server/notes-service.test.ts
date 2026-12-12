@@ -56,6 +56,17 @@ describe("notes service", () => {
     await expect(service.list(alice)).resolves.toMatchObject([{ text: "alice's secret" }]);
   });
 
+  it("keeps to the limit when creates arrive together", async () => {
+    const results = await Promise.all(
+      Array.from({ length: MAX_NOTES_PER_OWNER + 10 }, (_, index) =>
+        service.create(alice, { text: `note ${index}` }),
+      ),
+    );
+
+    expect(results.filter((result) => result.ok)).toHaveLength(MAX_NOTES_PER_OWNER);
+    await expect(service.list(alice)).resolves.toHaveLength(MAX_NOTES_PER_OWNER);
+  });
+
   it("refuses to exceed the per-owner limit", async () => {
     for (let index = 0; index < MAX_NOTES_PER_OWNER; index += 1) {
       await service.create(alice, { text: `note ${index}` });
