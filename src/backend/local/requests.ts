@@ -5,6 +5,7 @@ import { REQUESTS_PAGE_SIZE, type RequestPage } from "@/features/requests/types"
 import { type Outcome, outcomeOf } from "@/lib/outcome";
 
 const MAX_LOGGED_REQUESTS = 10_000;
+const PRUNE_EVERY = 100;
 
 const OUTCOME_CLAUSES: Record<Outcome, string> = {
   success: "status_code BETWEEN 1 AND 399",
@@ -93,9 +94,11 @@ export function createRequests(getDatabase: () => Database): RequestLog {
           entry.durationMs,
           new Date().toISOString(),
         );
-      database
-        .prepare("DELETE FROM request_logs WHERE id <= ?")
-        .run(Number(lastInsertRowid) - MAX_LOGGED_REQUESTS);
+      if (Number(lastInsertRowid) % PRUNE_EVERY === 0) {
+        database
+          .prepare("DELETE FROM request_logs WHERE id <= ?")
+          .run(Number(lastInsertRowid) - MAX_LOGGED_REQUESTS);
+      }
     },
   };
 }

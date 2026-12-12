@@ -104,20 +104,22 @@ describe("the local request log", () => {
     expect(page?.items.map((item) => item.request_id)).toEqual(["req-2"]);
   });
 
-  it("keeps the log bounded", async () => {
+  it("prunes the oldest rows once every hundred entries, not on each one", async () => {
     const { requests, database } = await localBackend();
-    database.exec("INSERT INTO sqlite_sequence (name, seq) VALUES ('request_logs', 20000)");
-
-    requests.record?.(entry(1));
+    database.exec("INSERT INTO sqlite_sequence (name, seq) VALUES ('request_logs', 19998)");
     database.exec(
       "INSERT INTO request_logs (id, request_id, method, path, status_code, duration_ms, created_at) VALUES (5, 'old', 'GET', '/', 200, 1, 'x')",
     );
-    requests.record?.(entry(2));
+    const remaining = () =>
+      (database.prepare("SELECT id FROM request_logs").all() as { id: number }[]).map(
+        (row) => row.id,
+      );
 
-    const ids = (database.prepare("SELECT id FROM request_logs").all() as { id: number }[]).map(
-      (row) => row.id,
-    );
-    expect(ids).not.toContain(5);
-    expect(ids).toHaveLength(2);
+    requests.record?.(entry(1));
+    expect(remaining()).toContain(5);
+
+    requests.record?.(entry(2));
+    expect(remaining()).not.toContain(5);
+    expect(remaining()).toHaveLength(2);
   });
 });
