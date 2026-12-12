@@ -1,13 +1,27 @@
 import "server-only";
+import { z } from "zod";
 import { apiGet, apiSend } from "@/backend/api/client";
 import { exchangeCredentials, revokeRefresh } from "@/backend/api/token-exchange";
 import { clearTokens, readTokens, writeTokens } from "@/backend/api/tokens";
 import { ApiError } from "@/backend/errors";
 import type { SessionProvider } from "@/features/auth/server/session-provider";
-import { toSession, type UserRead, userReadSchema } from "@/features/auth/types";
+import { toSession } from "@/features/auth/types";
 import { outboundRequestId } from "@/lib/request-id-server";
 
 const CONFLICT = 409;
+const ADMIN_ROLE = "superadmin";
+
+const apiUserSchema = z
+  .object({
+    id: z.number().int().positive(),
+    email: z.email(),
+    name: z.string().nullable(),
+    roles: z.array(z.string()),
+  })
+  .transform(({ roles, ...user }) => ({
+    ...user,
+    role: roles.includes(ADMIN_ROLE) ? ("admin" as const) : ("user" as const),
+  }));
 
 export const apiSessionProvider: SessionProvider = {
   async read() {
@@ -17,8 +31,7 @@ export const apiSessionProvider: SessionProvider = {
     }
 
     try {
-      const user = await apiGet<UserRead>("/users/me");
-      const parsed = userReadSchema.safeParse(user);
+      const parsed = apiUserSchema.safeParse(await apiGet<unknown>("/users/me"));
       return parsed.success ? toSession(parsed.data) : null;
     } catch (error) {
       if (error instanceof ApiError) {

@@ -28,7 +28,7 @@ vi.mock("@/lib/request-id-server", () => ({ outboundRequestId }));
 
 const { apiSessionProvider } = await import("@/backend/api/session");
 
-const user = { id: 7, email: "ada@example.com", name: "Ada", role: "admin" };
+const user = { id: 7, email: "ada@example.com", name: "Ada", roles: ["user", "superadmin"] };
 
 describe("apiSessionProvider", () => {
   beforeEach(() => {
@@ -55,6 +55,12 @@ describe("apiSessionProvider", () => {
       name: "Ada",
       role: "admin",
     });
+  });
+
+  it("treats an account without the superadmin role as a plain user", async () => {
+    apiGet.mockResolvedValue({ ...user, roles: ["user"] });
+
+    await expect(apiSessionProvider.read()).resolves.toMatchObject({ role: "user" });
   });
 
   it("reads nothing when the API refuses", async () => {
