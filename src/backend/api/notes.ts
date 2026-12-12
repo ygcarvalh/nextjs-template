@@ -9,7 +9,7 @@ const LIMIT_REACHED = 409;
 const BAD_GATEWAY = 502;
 
 const wireNoteSchema = z.object({
-  id: z.string(),
+  id: z.union([z.string(), z.number()]),
   owner_id: z.union([z.string(), z.number()]),
   text: z.string(),
   created_at: z.string(),
@@ -21,7 +21,7 @@ function toNote(raw: unknown): Note {
     throw new ApiError(BAD_GATEWAY, "The notes service sent an unexpected reply.", null);
   }
   const { id, owner_id, text, created_at } = parsed.data;
-  return { id, ownerId: String(owner_id), text, createdAt: created_at };
+  return { id: String(id), ownerId: String(owner_id), text, createdAt: created_at };
 }
 
 export const apiNotes: NotesRepository = {

@@ -22,6 +22,12 @@ describe("apiNotes", () => {
     expect(apiGet).toHaveBeenCalledWith("/notes");
   });
 
+  it("reads the integer ids a database api hands out", async () => {
+    apiGet.mockResolvedValue([{ ...wire, id: 42 }]);
+
+    await expect(apiNotes.listByOwner("7")).resolves.toEqual([{ ...note, id: "42" }]);
+  });
+
   it("refuses a reply that is not a list of notes", async () => {
     apiGet.mockResolvedValue([{ id: "n1" }]);
 
