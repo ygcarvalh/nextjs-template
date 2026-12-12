@@ -106,4 +106,19 @@ describe("the local session provider", () => {
 
     await expect(session.destroy()).resolves.toBeUndefined();
   });
+
+  it("drops expired sessions when someone signs in", async () => {
+    const { signUp, database, session, jar } = await localBackend();
+    const { userId } = await signUp();
+    database
+      .prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ('stale', ?, ?)")
+      .run(Number(userId), Date.now() - 1000);
+    jar.delete("session");
+
+    await session.create({ email: "ada@example.com", password: PASSWORD });
+
+    const hashes = database.prepare("SELECT token_hash FROM sessions").all();
+    expect(hashes).toHaveLength(2);
+    expect(hashes).not.toContainEqual({ token_hash: "stale" });
+  });
 });

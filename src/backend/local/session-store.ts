@@ -35,6 +35,7 @@ export function createSessionStore(getDatabase: () => Database): SessionStore {
 
     async open(userId) {
       const token = randomBytes(32).toString("base64url");
+      getDatabase().prepare("DELETE FROM sessions WHERE expires_at <= ?").run(Date.now());
       getDatabase()
         .prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)")
         .run(hashToken(token), userId, Date.now() + SESSION_LIFETIME_SECONDS * 1000);
