@@ -17,8 +17,8 @@ const COMPOSITION_FILES = [
 ];
 
 const DISCARDED_EXTRAS: Record<Backend, string[]> = {
-  local: ["test/local-backend.ts"],
-  api: [],
+  local: ["test/local-backend.ts", "src/backend/contract.test.ts"],
+  api: ["src/backend/contract.test.ts"],
 };
 
 const VARIABLE_OF: Record<Backend, string> = {
