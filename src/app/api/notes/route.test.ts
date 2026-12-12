@@ -4,6 +4,7 @@ import { MAX_NOTES_PER_OWNER } from "@/features/notes/server/notes-service";
 
 const getSessionMock = vi.hoisted(() => vi.fn());
 const enabledFlagsMock = vi.hoisted(() => vi.fn());
+const failing = vi.hoisted(() => ({ error: null as Error | null }));
 
 vi.mock("@/features/auth/server", () => ({ getSession: getSessionMock }));
 vi.mock("@/features/preferences/server/features", () => ({
@@ -13,7 +14,20 @@ vi.mock("@/backend", async () => {
   const { createInMemoryNotesRepository } = await import(
     "@/features/notes/server/in-memory-notes-repository"
   );
-  return { backend: { notes: createInMemoryNotesRepository(), requests: {} } };
+  const notes = createInMemoryNotesRepository();
+  const guarded = <T extends (...args: never[]) => unknown>(method: T) =>
+    ((...args: never[]) => {
+      if (failing.error) {
+        throw failing.error;
+      }
+      return method(...args);
+    }) as T;
+  return {
+    backend: {
+      notes: { listByOwner: guarded(notes.listByOwner), add: guarded(notes.add) },
+      requests: {},
+    },
+  };
 });
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 
@@ -38,6 +52,7 @@ describe("notes route handler", () => {
   beforeEach(() => {
     getSessionMock.mockReset();
     getSessionMock.mockResolvedValue(sessionFor("alice"));
+    failing.error = null;
     enabledFlagsMock.mockReset();
     enabledFlagsMock.mockResolvedValue(new Set(["notes"]));
   });
@@ -161,5 +176,22 @@ describe("notes route handler", () => {
     const response = await GET();
 
     await expect(response.json()).resolves.toEqual({ notes: [] });
+  });
+
+  it("passes an api refusal on with its status and reference", async () => {
+    const { GET, POST } = await loadRoute();
+    const { ApiError } = await import("@/backend/errors");
+    failing.error = new ApiError(503, "The notes service is down.", "abc-123");
+
+    const listed = await GET();
+    const created = await POST(postRequest({ text: "hello" }));
+
+    for (const response of [listed, created]) {
+      expect(response.status).toBe(503);
+      await expect(response.json()).resolves.toEqual({
+        error: "The notes service is down.",
+        request_id: "abc-123",
+      });
+    }
   });
 });
