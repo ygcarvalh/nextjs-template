@@ -115,7 +115,7 @@ src/
   env.ts                       # validated, typed environment variables
 ```
 
-The `notes` feature is the reference vertical slice: a `NotesRepository` port with an in-memory adapter, a service that scopes every read and write to the session owner, a thin Route Handler on top, and a client component that talks to it. Copy it to build new features.
+The `notes` feature is the reference vertical slice: a `NotesRepository` port with one adapter per backend, a service that scopes every read and write to the session owner, a thin Route Handler on top, and a client component that talks to it. Copy it to build new features.
 
 Two boundaries have tooling behind them. Biome's `noRestrictedImports` stops components importing a feature's server layer, and the session is checked three times: `src/proxy.ts` redirects early on cookie presence, the protected layout asks the API who the caller is, and the API checks the token again on every call.
 
@@ -152,6 +152,14 @@ pnpm dev
 Open http://localhost:3000. The notes example lives at `/notes`, behind the gate.
 <!-- [api:start] -->
 Sign in with an account from the API, which has to be running: `docker compose up -d` in the `fastapi-template` repository.
+<!-- [api:end] -->
+<!-- [api:start] -->
+The notes live on the API too, so it has to serve two endpoints for the signed-in user (the bearer token scopes them):
+
+- `GET /notes` returns a JSON list of `{id, owner_id, text, created_at}`, newest first.
+- `POST /notes` takes `{"text": "..."}` and returns the stored note with 201, or 409 once the user holds 50 notes. The API owns that limit, so the check and the insert stay atomic there.
+
+Any other failure status is passed to the browser with its message and correlation id.
 <!-- [api:end] -->
 <!-- [local:start] -->
 Open `/register` to create an account. The database is the file at `DATABASE_PATH` (`./data/app.db`), created on first use.
