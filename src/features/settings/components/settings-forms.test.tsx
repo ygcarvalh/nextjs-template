@@ -7,6 +7,7 @@ import { DeactivateAccount } from "@/features/settings/components/deactivate-acc
 import { PasswordForm } from "@/features/settings/components/password-form";
 import { ProfileForm } from "@/features/settings/components/profile-form";
 import { ReferenceToggle } from "@/features/settings/components/reference-toggle";
+import { deactivateAccount } from "@/features/settings/server/settings-actions";
 import { enUS } from "@/i18n/dictionaries/en-US";
 
 const { report } = vi.hoisted(() => ({ report: vi.fn() }));
@@ -159,17 +160,29 @@ describe("PasswordForm", () => {
 });
 
 describe("DeactivateAccount", () => {
-  it("stays disabled until the address matches exactly", async () => {
+  it("stays disabled until the address matches exactly and a password is typed", async () => {
     render(<DeactivateAccount email="ada@example.com" />);
     const button = screen.getByRole("button", { name: enUS.settings.deactivate });
 
     expect(button).toBeDisabled();
 
     await userEvent.type(screen.getByLabelText(/ada@example.com/), "ada@example.co");
+    await userEvent.type(screen.getByLabelText(enUS.settings.currentPassword), "secret");
     expect(button).toBeDisabled();
 
     await userEvent.type(screen.getByLabelText(/ada@example.com/), "m");
     expect(button).toBeEnabled();
+  });
+
+  it("shows why the account was kept", async () => {
+    vi.mocked(deactivateAccount).mockResolvedValue({ error: enUS.settings.wrongPassword });
+    render(<DeactivateAccount email="ada@example.com" />);
+
+    await userEvent.type(screen.getByLabelText(/ada@example.com/), "ada@example.com");
+    await userEvent.type(screen.getByLabelText(enUS.settings.currentPassword), "secret");
+    await userEvent.click(screen.getByRole("button", { name: enUS.settings.deactivate }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(enUS.settings.wrongPassword);
   });
 });
 

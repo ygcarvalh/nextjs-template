@@ -14,7 +14,7 @@ export const apiAccount: AccountStore = {
     });
   },
 
-  async deleteAccount() {
-    await apiSend("DELETE", "/users/me");
+  async deleteAccount(password) {
+    await apiSend("DELETE", "/users/me", { password });
   },
 };

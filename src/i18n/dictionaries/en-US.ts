@@ -126,6 +126,7 @@ export const enUS = {
     dangerLede:
       "The account is deactivated rather than deleted, so the history survives. Its address becomes available again.",
     confirmEmailLabel: "Type {email} to confirm",
+    wrongPassword: "That password is not right. The account was kept.",
     deactivate: "Deactivate account",
     observabilityHead: "Observability",
     observabilityLede:

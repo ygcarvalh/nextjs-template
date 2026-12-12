@@ -17,7 +17,7 @@ export interface PasswordChange {
 export interface AccountStore {
   updateProfile(change: ProfileChange): Promise<void>;
   changePassword(change: PasswordChange): Promise<void>;
-  deleteAccount(): Promise<void>;
+  deleteAccount(password: string): Promise<void>;
 }
 
 export interface PreferencesStore {

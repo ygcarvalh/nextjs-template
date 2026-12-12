@@ -30,8 +30,8 @@ describe("apiAccount", () => {
   });
 
   it("deletes the account", async () => {
-    await apiAccount.deleteAccount();
+    await apiAccount.deleteAccount("secret");
 
-    expect(apiSend).toHaveBeenCalledWith("DELETE", "/users/me");
+    expect(apiSend).toHaveBeenCalledWith("DELETE", "/users/me", { password: "secret" });
   });
 });

@@ -128,6 +128,7 @@ export const ptBR: Dictionary = {
     dangerLede:
       "A conta é desativada, não apagada, então o histórico permanece. O endereço dela volta a ficar disponível.",
     confirmEmailLabel: "Digite {email} para confirmar",
+    wrongPassword: "Essa senha não confere. A conta foi mantida.",
     deactivate: "Desativar a conta",
     observabilityHead: "Observabilidade",
     observabilityLede:

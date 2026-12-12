@@ -44,8 +44,11 @@ export function createAccount(getDatabase: () => Database, store: SessionStore):
       await store.closeOthers(user.id);
     },
 
-    async deleteAccount() {
+    async deleteAccount(password) {
       const user = await signedInUser();
+      if (!(await verifyPassword(password, user.password_hash))) {
+        throw new ApiError(FORBIDDEN, "Password is incorrect", null);
+      }
       getDatabase().prepare("DELETE FROM users WHERE id = ?").run(user.id);
     },
   };

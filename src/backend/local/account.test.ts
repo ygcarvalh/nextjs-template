@@ -43,7 +43,7 @@ describe("the local account", () => {
     await expect(
       account.changePassword({ currentPassword: PASSWORD, newPassword: "another password" }),
     ).rejects.toMatchObject({ status: 401 });
-    await expect(account.deleteAccount()).rejects.toMatchObject({ status: 401 });
+    await expect(account.deleteAccount(PASSWORD)).rejects.toMatchObject({ status: 401 });
   });
 
   it("changes the password, ends the other sessions and keeps this one", async () => {
@@ -79,13 +79,22 @@ describe("the local account", () => {
     ).rejects.toMatchObject({ status: 403 });
   });
 
+  it("keeps the account when the password is wrong", async () => {
+    const { account, signUp, database } = await localBackend();
+    await signUp();
+
+    await expect(account.deleteAccount("not it")).rejects.toMatchObject({ status: 403 });
+
+    expect(database.prepare("SELECT * FROM users").all()).toHaveLength(1);
+  });
+
   it("deletes the account with everything it owns", async () => {
     const { account, signUp, notes, preferences, database, session } = await localBackend();
     const user = await signUp();
     await notes.add({ ownerId: user.userId, text: "remember" }, 10);
     await preferences.save({ theme: "dark" });
 
-    await account.deleteAccount();
+    await account.deleteAccount(PASSWORD);
 
     for (const table of ["users", "sessions", "notes", "preferences"]) {
       expect(database.prepare(`SELECT * FROM ${table}`).all()).toHaveLength(0);
