@@ -9,7 +9,6 @@ export interface VerificationGate {
 }
 
 export const COVERAGE_FLOOR_PERCENT = 97;
-export const BROWSER_FLOW_COUNT = 28;
 
 export const verificationGates: VerificationGate[] = [
   {
@@ -33,7 +32,7 @@ export const verificationGates: VerificationGate[] = [
   {
     labelKey: "browserFlows",
     command: "pnpm test:e2e",
-    value: String(BROWSER_FLOW_COUNT),
+    value: "all pass",
     source: "playwright.config.ts",
   },
   {
