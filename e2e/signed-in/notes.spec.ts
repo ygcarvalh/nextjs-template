@@ -39,3 +39,13 @@ test.describe("a session of its own", () => {
     await expect(page).toHaveURL("/login?next=%2Fnotes");
   });
 });
+
+test("the wordmark leads a signed in visitor back to the notes", async ({ page }) => {
+  for (const path of ["/", "/settings"]) {
+    await page.goto(path);
+    await expect(page.getByRole("link", { name: "Next.js Template" })).toHaveAttribute(
+      "href",
+      "/notes",
+    );
+  }
+});
