@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { flagState, parseFlags, serializeFlags } from "@/lib/flags";
+import { parseFlags, serializeFlags } from "@/lib/flags";
 
 describe("parseFlags", () => {
   it("takes the names it knows", () => {
@@ -26,12 +26,5 @@ describe("serializeFlags", () => {
 
   it("writes nothing for nothing", () => {
     expect(serializeFlags([])).toBe("");
-  });
-});
-
-describe("flagState", () => {
-  it("reports every flag either way", () => {
-    expect(flagState(parseFlags(""))).toEqual({ notes: false });
-    expect(flagState(parseFlags("notes"))).toEqual({ notes: true });
   });
 });

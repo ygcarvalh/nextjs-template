@@ -14,7 +14,3 @@ export function serializeFlags(flags: Iterable<Flag>): string {
   const chosen = new Set(flags);
   return FLAGS.filter((flag) => chosen.has(flag)).join(",");
 }
-
-export function flagState(flags: Set<Flag>): Record<Flag, boolean> {
-  return Object.fromEntries(FLAGS.map((flag) => [flag, flags.has(flag)])) as Record<Flag, boolean>;
-}
