@@ -49,4 +49,35 @@ describe("SiteHeader", () => {
 
     expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
   });
+
+  it("sends the wordmark to the page it is given", () => {
+    render(
+      <SiteHeader
+        navLabel={enUS.chrome.mainNavigation}
+        brand={enUS.chrome.brand}
+        brandHref="/notes"
+      />,
+    );
+
+    expect(screen.getByRole("link", { name: enUS.chrome.brand })).toHaveAttribute("href", "/notes");
+  });
+
+  it("puts the start links before the actions", () => {
+    render(
+      <SiteHeader
+        navLabel={enUS.chrome.mainNavigation}
+        brand={enUS.chrome.brand}
+        start={<a href="/notes">Notes</a>}
+      >
+        <button type="button">Sign out</button>
+      </SiteHeader>,
+    );
+
+    const notes = screen.getByRole("link", { name: "Notes" });
+    const signOut = screen.getByRole("button", { name: "Sign out" });
+    expect(notes.compareDocumentPosition(signOut) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("link", { name: enUS.chrome.brand }).parentElement).toContainElement(
+      notes,
+    );
+  });
 });

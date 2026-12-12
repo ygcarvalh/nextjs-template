@@ -37,17 +37,14 @@ test("remembers the toast reference setting across a reload", async ({ page }) =
   await ready(page);
   const toggle = page.getByRole("switch", { name: /correlation id/i });
   const before = await toggle.getAttribute("aria-checked");
-  const saved = page.waitForResponse(
-    (response) => response.request().method() === "POST" && response.url().endsWith("/settings"),
-  );
+  await page.evaluate(() => Object.assign(window, { beforeSave: true }));
 
   await submitUntil(
     () => toggle.click(),
     () => expect(toggle).not.toHaveAttribute("aria-checked", before ?? "", { timeout: 6000 }),
   );
 
-  await saved;
-  await page.goto("/settings");
+  await page.waitForFunction(() => !("beforeSave" in window));
   await expect(page.getByRole("switch", { name: /correlation id/i })).not.toHaveAttribute(
     "aria-checked",
     before ?? "",
