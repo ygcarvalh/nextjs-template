@@ -53,7 +53,11 @@ export async function removeAccount(account: Account): Promise<void> {
   if (tokens?.access_token) {
     await fetch(`${API_URL}/users/me`, {
       method: "DELETE",
-      headers: { authorization: `Bearer ${tokens.access_token}` },
+      headers: {
+        authorization: `Bearer ${tokens.access_token}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ password: account.password }),
     }).catch(() => null);
   }
 }
