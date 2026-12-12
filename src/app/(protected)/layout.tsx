@@ -1,4 +1,4 @@
-import { Settings } from "lucide-react";
+import { type LucideIcon, Settings, StickyNote } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AccountMenu } from "@/components/account-menu";
@@ -10,8 +10,8 @@ import { getDictionary, getLocale } from "@/i18n/server";
 import type { Flag } from "@/lib/flags";
 import { cn } from "@/lib/utils";
 
-const NAV: { flag: Flag; href: string; key: "notes" }[] = [
-  { flag: "notes", href: "/notes", key: "notes" },
+const NAV: { flag: Flag; href: string; key: "notes"; icon: LucideIcon }[] = [
+  { flag: "notes", href: "/notes", key: "notes", icon: StickyNote },
 ];
 
 export default async function ProtectedLayout({ children }: { children: React.ReactNode }) {
@@ -27,16 +27,22 @@ export default async function ProtectedLayout({ children }: { children: React.Re
 
   return (
     <>
-      <SiteHeader navLabel={t.chrome.mainNavigation} brand={t.chrome.brand} themeToggle={false}>
-        {NAV.filter(({ flag }) => flags.has(flag)).map(({ href, key }) => (
+      <SiteHeader
+        navLabel={t.chrome.mainNavigation}
+        brand={t.chrome.brand}
+        brandHref="/notes"
+        themeToggle={false}
+        start={NAV.filter(({ flag }) => flags.has(flag)).map(({ href, key, icon: Icon }) => (
           <Link
             key={href}
             href={href}
             className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
           >
+            <Icon data-icon="inline-start" aria-hidden />
             {t.chrome[key]}
           </Link>
         ))}
+      >
         <Link
           href="/settings"
           aria-label={t.chrome.settings}
