@@ -30,7 +30,7 @@
     "*.{ts,tsx,js,jsx,json,jsonc,md}": "biome check --write --no-errors-on-unmatched"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@prometheus-io/client": "^0.16.1",
     "@t3-oss/env-nextjs": "^0.13.11",
     "class-variance-authority": "^0.7.1",
